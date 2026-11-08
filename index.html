@@ -227,6 +227,11 @@ ol.list{list-style:none;margin:0;padding:0}
 .timerbar button.tap{background:var(--signal);color:#0F1319;border-color:var(--signal)}
 .authrow{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em}
 .authrow a{color:var(--cold);cursor:pointer;text-decoration:underline}
+.swapbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:13px;line-height:1.45;color:var(--muted)}
+.swapbar span{flex:1 1 200px;min-width:0}
+.swapbar button{background:none;border:1px solid var(--signal);color:var(--signal);border-radius:8px;
+  font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;white-space:nowrap}
 .authrow input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);
   font:inherit;padding:8px 10px;margin:6px 6px 0 0;width:190px}
 .authrow button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);
@@ -543,16 +548,72 @@ const GEAR = {
 const SHORT = {1:"SQT",2:"BCH",3:"LND",4:"OFF",5:"DL",6:"SKL",7:"OFF"};
 const ORDER = [1,2,3,4,5,6,7];
 const midnight = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
-const positionFor = date =>
+const basePos = date =>
   ((((Math.round((midnight(date)-midnight(ANCHOR_DATE))/864e5) + ANCHOR_POS - 1) % 7) + 7) % 7) + 1;
+/* Day swaps (v24): {"YYYY-MM-DD": {p: position, pair: "YYYY-MM-DD"}} on this phone.
+   A true swap: today takes the chosen day, and the next date scheduled for that
+   day takes today's original. Rotation otherwise stays on the calendar. */
+const isoD = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addDays = (d,n) => { const x=midnight(d); x.setDate(x.getDate()+n); return x; };
+let SWAPS = (()=>{ try{ return JSON.parse(localStorage.getItem("wt_swaps"))||{}; }catch{ return {}; } })();
+(()=>{ const cut=isoD(addDays(new Date(),-14));   // forget swaps fully in the past
+  for(const [k,v] of Object.entries(SWAPS)) if(k<cut && (!v.pair || v.pair<cut)) delete SWAPS[k]; })();
+const saveSwaps = () => { try{ localStorage.setItem("wt_swaps", JSON.stringify(SWAPS)); }catch{} };
+const positionFor = date => SWAPS[isoD(date)]?.p ?? basePos(date);
+const swapTarget = q => {   // next date (1-14 days out, not already swapped) scheduled as q
+  for(let i=1;i<=14;i++){ const d=addDays(new Date(),i);
+    if(!SWAPS[isoD(d)] && positionFor(d)===q) return d; }
+  return null;
+};
 
 const now = new Date();
 let phase, weekNum;
 if(now < ICELAND_OUT){ phase="PHASE 0 · BASELINE"; weekNum=0; }
 else if(now < ICELAND_BACK){ phase="ICELAND · DELOAD"; weekNum=0; }
 else { weekNum = Math.max(1, Math.floor((now-START)/6048e5)+1); phase="BLOCK 1 · WEEK "+weekNum; }
-const today = positionFor(now);
+let today = positionFor(now);
 let selected = today;
+
+const dayLabel = d => DAYS[d] ? DAYS[d].name : "Rest";
+const wkday = d => d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+function undoSwap(){
+  const A=isoD(new Date()), s=SWAPS[A]; if(!s) return;
+  if(s.pair) delete SWAPS[s.pair];
+  delete SWAPS[A]; saveSwaps();
+  today=positionFor(new Date()); selected=today; render();
+}
+function swapInto(q){
+  if(SWAPS[isoD(new Date())]){ const s=SWAPS[isoD(new Date())];   // re-swap: undo first
+    if(s.pair) delete SWAPS[s.pair]; delete SWAPS[isoD(new Date())]; }
+  const A=isoD(new Date()), p=positionFor(new Date());
+  if(q!==p){
+    const B=swapTarget(q), Bk=B?isoD(B):null;
+    SWAPS[A]={p:q, pair:Bk};
+    if(Bk) SWAPS[Bk]={p:p, pair:A};
+  }
+  saveSwaps(); today=positionFor(new Date()); selected=today; render();
+}
+function swapBar(){
+  const bar=document.createElement("div"); bar.className="swapbar";
+  const A=isoD(new Date()), s=SWAPS[A];
+  if(selected!==today){
+    const B=swapTarget(selected);
+    bar.innerHTML='<span>Today is '+dayLabel(today)+'. Swap so you do '+dayLabel(selected)+' today'+
+      (B?' and '+dayLabel(today)+' on '+wkday(B):'')+'?</span>'+
+      '<button type="button">Do this today</button>';
+    bar.querySelector("button").onclick=()=>swapInto(selected);
+    return bar;
+  }
+  if(s){
+    const orig=basePos(new Date());
+    bar.innerHTML='<span>Swapped: '+dayLabel(orig)+' moved'+
+      (s.pair?' to '+wkday(new Date(s.pair+"T12:00")):' off today')+'.</span>'+
+      '<button type="button">Undo</button>';
+    bar.querySelector("button").onclick=undoSwap;
+    return bar;
+  }
+  return null;
+}
 
 const REST = {
   4:{h:"Rest — or easy aerobic", p:[
@@ -658,6 +719,7 @@ function render(){
     : '<button id="back" style="background:none;border:0;color:var(--cold);font:inherit;letter-spacing:.16em;cursor:pointer;padding:0;text-transform:uppercase;">&larr; Back to today</button>';
   el("ctx-phase").textContent=phase;
   const back=el("back"); if(back) back.onclick=()=>{selected=today;render();};
+  const sbar=swapBar(); if(sbar) content.appendChild(sbar);
 
   if(!day){
     const r=REST[selected]||REST[7];
@@ -1273,14 +1335,38 @@ function authRow(){
     'style="color:var(--signal)" rel="noopener">coach</a>';
   if(session){
     el.innerHTML = "sync on · "+session.user.email+(pend?" · <b style='color:var(--sub)'>"+pend+" pending</b>":" · up to date")+
-      ' · <a id="histlink">history</a>'+coach;
+      ' · <a id="histlink">history</a> · <a id="setpw">set password</a>'+coach;
     el.querySelector("#histlink").onclick=openHist;
+    el.querySelector("#setpw").onclick=()=>{
+      el.innerHTML = '<input id="npw" type="password" autocomplete="new-password" placeholder="new password (6+)">'+
+        '<button id="savepw">Save</button> <a id="pwcancel">cancel</a>';
+      el.querySelector("#pwcancel").onclick=authRow;
+      el.querySelector("#savepw").onclick=async()=>{
+        const password=el.querySelector("#npw").value;
+        if(password.length<6){ el.querySelector("#npw").placeholder="at least 6 characters"; el.querySelector("#npw").value=""; return; }
+        const {error}=await sb.auth.updateUser({password});
+        el.innerHTML = error ? "error — "+error.message+' · <a id="pwback">back</a>'
+          : 'password saved · next time sign in with it, no email needed · <a id="pwback">ok</a>';
+        el.querySelector("#pwback").onclick=authRow;
+      };
+    };
     return;
   }
   el.innerHTML = 'sync off'+(pend?' · '+pend+' sets waiting':'')+' · <a id="signin">sign in</a>'+coach;
   el.querySelector("#signin").onclick=()=>{
-    el.innerHTML = '<input id="em" type="email" placeholder="email" value="kylelhk@gmail.com">'+
-      '<button id="send">Send code</button>';
+    el.innerHTML = '<form id="pwform"><input id="em" type="email" autocomplete="username" placeholder="email" value="kylelhk@gmail.com">'+
+      '<input id="pw" type="password" autocomplete="current-password" placeholder="password">'+
+      '<button id="pwgo" type="submit">Sign in</button></form>'+
+      '<div style="margin-top:8px">no password yet? <a id="send">email me a link</a></div><div id="authmsg"></div>';
+    const msg=t=>{ el.querySelector("#authmsg").textContent=t; };
+    el.querySelector("#pwform").onsubmit=async e=>{
+      e.preventDefault();
+      const email=el.querySelector("#em").value.trim(), password=el.querySelector("#pw").value;
+      if(!password){ msg("enter your password, or use the email link"); return; }
+      msg("signing in…");
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error) msg("error — "+error.message+(/invalid/i.test(error.message)?" (no password set yet? use the email link, then 'set password')":""));
+    };
     el.querySelector("#send").onclick=async()=>{
       const email=el.querySelector("#em").value.trim();
       const {error}=await sb.auth.signInWithOtp({email,
