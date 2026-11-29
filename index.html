@@ -286,7 +286,7 @@ const OPENER = { label:"Opener", time:"10 min", items:[
    sub:"Never skip. Wrist tendonitis is the #1 thing that ends handstand training.",
    cues:["Wrist circles, prayer and reverse-prayer stretch","Knuckle push-ups, palm rocks front to back","Band pass-throughs for the shoulders","<strong>Every session.</strong> No exceptions"],
    demo:yt("wrist prep routine handstand training")},
-  {n:"Handstand practice", load:"6", unit:"min", new:true, gear:"Wall",
+  {n:"Handstand practice", measure:"time", load:"6", unit:"min", new:true, gear:"Wall",
    sub:"Fresh, before anything else. Chest-to-wall — the honest version.",
    cues:["Belly to wall, hands <strong>6 inches</strong> from the base","Arms locked, shoulders shrugged to your ears","<strong>Ribs down, glutes squeezed.</strong> Arching = banana with the wall behind you","Finger-pressure pulses 3×20","Your wall holds have been back-to-wall. Expect 15–30s and expect it to humble you","Target: 3×60s chest-to-wall by October"],
    demo:yt("chest to wall handstand hold technique")}
@@ -295,6 +295,8 @@ const OPENER = { label:"Opener", time:"10 min", items:[
 /* ============================================================
    DAYS
    gear = equipment needed.  swap = substitution using what you own.
+   measure:"time" = hold/carry logged in seconds, no reps (use it for every new hold).
+   sides:true = done on each side; one tap logs an L + R pair.
    ============================================================ */
 const DAYS = {
 1:{name:"Squat + Jump", dur:"~52 min", blocks:[
@@ -315,7 +317,7 @@ const DAYS = {
      sub:"The strength driver — and more trunk demand than a back squat, not less.",
      cues:["Full depth: hip crease below the top of the knee","Controlled down, <strong>explode up</strong>","Target 305 back-squat equivalent. Milestones: 240 → 275 → 305","An SSB constantly tries to fold you forward — that's the point. It trains the thing that fails","Back squat itself: every 4th week, 3×5 at 60–70%, pattern practice only"],
      demo:yt("safety squat bar technique upright torso")},
-    {n:"Bulgarian split squat", load:"3×8", unit:"per leg", gear:"Bench, DBs",
+    {n:"Bulgarian split squat", sides:true, load:"3×8", unit:"per leg", gear:"Bench, DBs",
      sub:"Quad-dominant, low spinal load, closest to a jump.",
      cues:["Rear foot on the bench, front shin roughly vertical","Slow eccentric","Note left/right differences — they matter","35 lb DBs will cap this soon. Loadable handles fix it"],
      demo:yt("bulgarian split squat form technique")},
@@ -324,7 +326,7 @@ const DAYS = {
      sub:"Loads the legs with the trunk removed. The clean read on your leg strength.",
      cues:["Your trunk has always failed first. This is the lift that tells the truth","Stand on blocks so the plates clear the floor","Full range, no lockout slam"],
      demo:yt("cable belt squat home gym setup")},
-    {n:"Knee extension", load:"3×12", unit:"50–70", gear:"Cable + ankle strap",
+    {n:"Knee extension", sides:true, load:"3×12", unit:"50–70", gear:"Cable + ankle strap",
      swap:"The bench attachment broke — <strong>cable ankle strap on the low pulley</strong> is the fix ($20, top of the buy list). Until it arrives: <strong>band around the ankle</strong>, anchored low behind you. Either way put the anchor <strong>directly under the knee</strong> — anchored far behind you, the cable runs parallel to the shin at lockout and torque dies exactly where you need it. A band partly fixes this by itself: tension climbs as you extend.",
      sub:"Permanent. Knee pain returned when these stopped — this is injury-prevention work, not filler.",
      cues:["Full extension, <strong>2s pause at the top</strong> — the lockout is the part that matters","251 sets logged since 2017, last at 50×12. Build back, then add","Each leg separately. Note any left/right gap"],
@@ -364,7 +366,7 @@ const DAYS = {
      demo:yt("scapular pull ups technique")}
   ]},
   {label:"Trunk", time:"9 min", items:[
-    {n:"Hollow hold", load:"3×40", unit:"sec", gear:"Floor",
+    {n:"Hollow hold", measure:"time", load:"3×40", unit:"sec", gear:"Floor",
      sub:"Handstand, backflip, muscle-up, snowboard trunk — all at once.",
      cues:["Low back <strong>pinned</strong> to the floor. If it lifts, tuck the knees until it doesn't","This shape is the handstand shape"],
      demo:yt("hollow body hold progression technique")},
@@ -372,7 +374,7 @@ const DAYS = {
      sub:"Anti-extension.",
      cues:["Ribs down the whole way out","Slow. Control the return"],
      demo:yt("ab wheel rollout technique ribs down")},
-    {n:"Strap-supported knee tuck hold", load:"3×20", unit:"sec", new:true, gear:"Pull-up bar, hanging ab straps",
+    {n:"Strap-supported knee tuck hold", measure:"time", load:"3×20", unit:"sec", new:true, gear:"Pull-up bar, hanging ab straps",
      sub:"Anti-extension isometric. Static only — dynamic hanging leg raises are on hold pending PT clearance.",
      cues:["Buckle into the straps, knees pulled to 90/90, brace like the hollow hold — just hanging","<strong>No swing.</strong> Dead still for the full hold","Full dead hang between sets — grip work and spinal decompression, same rest period","This is a hold, not a rep. Do not add dynamic toes-to-bar raises until PT signs off"],
      demo:yt("hanging ab straps isometric knee raise hold technique")}
@@ -386,7 +388,7 @@ const DAYS = {
      sub:"Drop, STICK it, absorb hard, hold 3s.",
      cues:["Trains the <strong>eccentric</strong> half of the elastic system — what a snowboard landing is made of","Absorb, don't rebound. Opposite of a drop jump","Stick and hold. Stumbling means the box is too high"],
      demo:yt("altitude landing drill stick landing plyometrics")},
-    {n:"Single-leg landings", load:"3×5", unit:"per side", new:true, week:4, gear:"Box 12–18\"",
+    {n:"Single-leg landings", sides:true, load:"3×5", unit:"per side", new:true, week:4, gear:"Box 12–18\"",
      sub:"Drop, land one leg, stick 3s.",
      cues:["Snowboard landings are rarely symmetrical","Knee tracks over the foot. Caving in → lower the box","Both sides equally, even when one feels much worse"],
      demo:yt("single leg landing mechanics knee valgus drill")},
@@ -401,25 +403,25 @@ const DAYS = {
      sub:"Heavy. Also your grip work.",
      cues:["Walk tall, ribs down, shoulders packed","<strong>Posture breaks → set is over.</strong> That IS the exercise"],
      demo:yt("farmers carry technique posture")},
-    {n:"Suitcase carry", load:"3×40", unit:"yd/side", gear:"Heavy DB",
+    {n:"Suitcase carry", measure:"time", sides:true, load:"3×40", unit:"yd/side", gear:"Heavy DB",
      swap:"Same fix — one 45 lb plate held by the rim, or a loaded barbell held at one end.",
      sub:"Anti-lateral-flexion. Brutally honest about asymmetry.",
      cues:["Don't lean away from the weight","Whichever side is worse gets an extra set"],
      demo:yt("suitcase carry anti lateral flexion technique")}
   ]},
   {label:"Frontal plane", time:"18 min", items:[
-    {n:"Tuck flag progression", load:"8", unit:"min", new:true, gear:"Rack upright",
+    {n:"Tuck flag progression", measure:"time", sides:true, load:"8", unit:"min", new:true, gear:"Rack upright",
      sub:"Anti-lateral-flexion isometric. The spine stays rigid.",
      cues:["<strong>1.</strong> Straight-arm side plank, top hand overhead — 3×30s/side → 60s","<strong>2.</strong> Side plank, top leg lifted","<strong>3.</strong> Rack-upright tuck holds — 3×5–10s/side","<strong>Top hand PULLS, bottom hand PUSHES.</strong> That's the whole flag","Knees tight. Don't chase horizontal — just get airborne","Both sides equally. Asymmetry compounds","Straddle and full flag deferred to 2027"],
      demo:yt("tuck human flag progression tutorial")},
-    {n:"Pallof press", load:"3×12", unit:"per side", new:true, gear:"Cable or band",
+    {n:"Pallof press", sides:true, load:"3×12", unit:"per side", new:true, gear:"Cable or band",
      sub:"Anti-rotation. Direct freestyle transfer.",
      cues:["Cable at chest height, press straight out","The job is not letting the cable rotate you","Slow. Resist, don't fight"],
      demo:yt("pallof press anti rotation technique")},
-    {n:"Side plank", load:"3×45", unit:"sec", gear:"Floor",
-     sub:"Flag base work.",
-     cues:["Stack the hips. Don't let the bottom one sag"],
-     demo:yt("side plank form technique")}
+    {n:"Copenhagen plank", load:"3×15", unit:"sec/side", new:true, measure:"time", sides:true, gear:"Bench",
+     sub:"Short lever: top knee on the bench. Groin strength for snowboarding.",
+     cues:["Side plank on your forearm, <strong>top knee and lower thigh on the bench</strong>, knee bent. Bottom leg hangs free","Press the top leg down into the bench and lift your hips. Straight line from shoulder to knee","Hips stacked, ribs down. Hips sag or twist → the set is over","<strong>Any knee pain or sharp groin pain → stop.</strong> Go back to a regular side plank that day","Build to 3×25s on both sides with zero knee pain before you think about a longer lever"],
+     demo:yt("short lever copenhagen plank knee supported bench")}
   ]}
 ]},
 
@@ -452,7 +454,7 @@ const DAYS = {
      demo:yt("standing broad jump technique arm swing")}
   ]},
   {label:"Grip", time:"5 min", items:[
-    {n:"Dead hangs", load:"60", unit:"sec total", gear:"Pull-up bar",
+    {n:"Dead hangs", measure:"time", load:"60", unit:"sec total", gear:"Pull-up bar",
      sub:"Ring muscle-up and palming, same work.",
      cues:["<strong>Grip is a confirmed bottleneck</strong> — it failed before your back at 235×8","Passive hang first, then active (scaps pulled down)","Plate pinches 3× max hold — highest-yield item for palming","Fixes the deadlift cap AND palming a basketball. One weakness, two goals"],
      demo:yt("dead hang grip strength progression")},
@@ -465,7 +467,7 @@ const DAYS = {
 
 6:{name:"Skill Day", dur:"~55 min", note:"Where the backflip and handstand get trained.", blocks:[
   {label:"Handstand", time:"22 min", items:[
-    {n:"Chest-to-wall holds", load:"5×max", unit:"", new:true, gear:"Wall",
+    {n:"Chest-to-wall holds", measure:"time", load:"5×max", unit:"", new:true, gear:"Wall",
      sub:"Rebuild the shape. Target 3×60s by October.",
      cues:["Hands 6\" from the wall. Closer is more vertical — that's the point","Shoulders fully elevated, ribs down, glutes on, toes pointed","Straight line: wrists → shoulders → hips → heels","Film from the side weekly"],
      demo:yt("chest to wall handstand hold technique")},
@@ -487,14 +489,14 @@ const DAYS = {
      sub:"Trampoline → tumble track → foam pit → mat with spotter.",
      cues:["<strong>You have T6-8 history. A botched backflip lands on your neck.</strong>","Coached, into a pit. No self-teaching on grass","A back tuck needs 12–18\" of vertical. You have 21\" — capacity isn't the limiter","What blocks people: not committing (jumping back instead of UP), slow tuck, not spotting the landing","Rotation speed comes from how fast you pull the knees in, not hang time"],
      demo:yt("standing backflip progression adult beginner coach")},
-    {n:"Week B · Cable rotational chops", load:"4×8", unit:"per side", new:true, gear:"Med ball",
+    {n:"Week B · Cable rotational chops", sides:true, load:"4×8", unit:"per side", new:true, gear:"Med ball",
      swap:"No med ball — <strong>use your cable machine</strong>. High-to-low chops and low-to-high lifts, 4×8 each side, moved fast. Cables actually beat a med ball here: constant tension, no wall needed, and you can load them properly.",
      sub:"Maximal intent, not slow control.",
      cues:["<strong>Do not start until thoracic rotation tests above 35°.</strong>","Training rotational power into a stiff T-spine teaches your lumbar to absorb it harder","Mobility → control → power. The order is not optional","Rotate through the mid-back, not the low back. Hips stay relatively quiet"],
      demo:yt("cable chop lift rotational power technique")}
   ]},
   {label:"Grip", time:"5 min", items:[
-    {n:"False grip dead hangs", load:"3×20", unit:"sec", new:true, gear:"Rings",
+    {n:"False grip dead hangs", measure:"time", load:"3×20", unit:"sec", new:true, gear:"Rings",
      swap:"No rings yet — <strong>false grip on a pull-up bar</strong> works, though it's harder on a fixed bar. Or skip and add plate pinches until the rings arrive.",
      sub:"Ring muscle-up prep.",
      cues:["Ring sits diagonally across the palm, pisiform bone on top","Painful at first. Normal, and it passes"],
@@ -646,7 +648,7 @@ function buildNav(){
 
 /* Sets × reps, spelled out (v25). Kyle couldn't tell whether "3×5" meant
    3 sets of 5 or 5 sets of 3. Convention everywhere: SETS first, then reps/time. */
-const LEGEND_UNITS = {"sec":"sec","yd":"yd","yd/side":"yd/side"};
+const LEGEND_UNITS = {"sec":"sec","sec/side":"sec/side","yd":"yd","yd/side":"yd/side"};
 function loadHTML(item, locked){
   if(locked) return '<span class="load">—</span>';
   const m=/^(\d+)×(.+)$/.exec(item.load||"");
@@ -814,6 +816,11 @@ const BARBELL = new Set(["Squat","Bench press","Deadlift","Overhead press",
   "Romanian deadlift","Speed deadlift"]);
 const BAR_DEFAULT = { "Squat": 50, "Speed deadlift": 15 };   // Squat = Titan Yukon buffalo bar (50 lb); Speed deadlift = 1" EZ curl bar (~15 lb est.); others a 45 lb straight bar
 const barFor = n => bars[n] ?? BAR_DEFAULT[n] ?? 45;
+/* program item by name, for the measure/sides flags */
+const ITEM = {};
+[OPENER, ...Object.values(DAYS).flatMap(d=>d.blocks)].forEach(b=>b.items.forEach(i=>{ ITEM[i.n]=i; }));
+const byTime = n => ITEM[n]?.measure==="time";
+const restFor = item => /5×3|4×5/.test(item?.load||"") ? 180 : 90;
 const todayISO = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
 /* ---------- local store ---------- */
@@ -851,6 +858,7 @@ async function syncBody(){
     const { error } = await sb.from("workout_sessions").upsert(row, { onConflict:"id" });
     if(!error) sessq = sessq.filter(x=>x!==row);
   }
+  await closeOrphans().catch(()=>{});
   // trim local to last 90 days
   const cutoff = new Date(Date.now()-90*864e5).toISOString().slice(0,10);
   local = local.filter(s=>s.session_date>=cutoff);
@@ -858,11 +866,44 @@ async function syncBody(){
   Object.values(refreshers).forEach(f=>{ try{f();}catch{} });
 }
 
+/* v26: a past day with sets but no session row means COMPLETE was never tapped. Close it
+   silently. Never runs while this phone still has unsynced sets, deletes or sessions (the
+   real session may be in that queue), skips any date that has a row, and uses an id built
+   from the date so two devices can't both insert one. */
+let orphansDone = null;   // local date of the last successful check
+async function closeOrphans(){
+  const t=todayISO();
+  if(orphansDone===t || sessq.length || dels.length || local.some(s=>!s.synced)) return;
+  const f=new Date(); f.setDate(f.getDate()-30);
+  const from=f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0")+"-"+String(f.getDate()).padStart(2,"0");
+  const ses=await sb.from("workout_sessions").select("session_date").gte("session_date",from).lt("session_date",t);
+  if(ses.error || !ses.data) return;
+  const have=new Set(ses.data.map(x=>x.session_date));
+  const { data, error }=await sb.from(TABLE)
+    .select("session_date,exercise,weight_lb,reps,side,logged_at")
+    .gte("session_date",from).lt("session_date",t).order("logged_at").limit(1000);
+  if(error || !data || data.length>=1000) return;   // truncated = totals would be wrong
+  const by={};
+  data.forEach(x=>{ if(!have.has(x.session_date)) (by[x.session_date] ??= []).push(x); });
+  const rows=Object.entries(by).map(([d,xs])=>{
+    const a=xs[0].logged_at, b=xs.at(-1).logged_at, dur=Math.round((new Date(b)-new Date(a))/1000);
+    return { id:"00000000-0000-4000-8000-0000"+d.replace(/-/g,""), session_date:d,
+      started_at:a, completed_at:b, duration_sec: dur>=60 && dur<=4*3600 ? dur : null,
+      sets_count:setCount(xs), source:"app",
+      volume_lb:Math.round(xs.reduce((v,x)=>v+(x.weight_lb>600?0:(x.weight_lb||0)*(x.reps||0)),0)) };
+  });
+  if(rows.length){
+    const r=await sb.from("workout_sessions").upsert(rows, { onConflict:"id", ignoreDuplicates:true });
+    if(r.error) return;
+  }
+  orphansDone=t;
+}
+
 async function fetchHist(name){
   if(!session || !navigator.onLine) return;
   const names = [name, ...(ALIAS[name]||[])];
   const { data, error } = await sb.from(TABLE)
-    .select("id,logged_at,session_date,exercise,weight_lb,reps,duration_sec")
+    .select("id,logged_at,session_date,exercise,weight_lb,reps,duration_sec,side,source")
     .in("exercise", names).order("logged_at",{ascending:false}).limit(1000);
   if(error || !data) return;
   const sane = data.filter(r=>r.weight_lb==null || r.weight_lb<600);  // typo guard
@@ -880,8 +921,11 @@ async function fetchHist(name){
   sane.forEach(r=>{ const e=e1rm(r.weight_lb,r.reps); if(e && e>best.e1) best={e1:e,d:r.session_date,w:r.weight_lb,r:r.reps}; });
   const t = todayISO();
   const lastDay = days.find(d=>d<t);
-  const trip = r => [r.weight_lb, r.reps, r.duration_sec];
-  hist[name] = { at: Date.now(), spark, best,
+  const trip = r => [r.weight_lb, r.reps, r.duration_sec, r.side];
+  const bestS = sane.reduce((b,r)=>(r.duration_sec||0)>b.s ? {s:r.duration_sec, d:r.session_date} : b, {s:0,d:null});
+  const rest = days.slice(0,60).map(d=>({ d, g:Object.values(restStats(sessions[d].slice().reverse()).byEx).flat() }))
+    .filter(x=>x.g.length).map(x=>({ d:x.d, v:Math.round(avg(x.g)), n:x.g.length })).reverse();
+  hist[name] = { at: Date.now(), spark, best, bestS, rest,
     hasSecs: sane.some(r=>r.duration_sec),
     last: lastDay ? { d:lastDay, sets: sessions[lastDay].slice().reverse().map(trip) } : null,
     recent: days.map(d=>({ d, sets: sessions[d].slice().reverse().map(trip) })) };
@@ -924,8 +968,42 @@ const fmtSet = x => {
   let t = x.weight_lb!=null ? String(x.weight_lb) : "bw";
   if(x.reps) t += "×"+x.reps;
   if(x.duration_sec) t += " "+x.duration_sec+"s";
-  return t;
+  return x.side ? x.side+" "+t : t;
 };
+/* a run of sets; a matching L + R pair collapses to "35×8/side" */
+const fmtSets = xs => {
+  const out=[];
+  for(let i=0;i<xs.length;i++){
+    const a=xs[i], b=xs[i+1], bare=x=>fmtSet({...x, side:null});
+    if(a.side && b?.side && a.side!==b.side && bare(a)===bare(b)){ out.push(bare(a)+"/side"); i++; }
+    else out.push(fmtSet(a));
+  }
+  return out.join("  ");
+};
+const unTrip = x => ({weight_lb:x[0], reps:x[1], duration_sec:x[2], side:x[3]});
+/* an L + R pair is one set, so session counts don't double */
+const setCount = rows => {
+  const by={};
+  rows.forEach(x=>{ const c=(by[x.exercise] ??= {n:0,L:0,R:0}); c[x.side||"n"]++; });
+  return Object.values(by).reduce((a,c)=>a+c.n+Math.max(c.L,c.R),0);
+};
+/* Rest, derived from logged_at (no column). It is set-logged to next-set-logged, so it
+   includes doing the next set. Under 20s = sets entered in a batch, over 10 min = a break:
+   neither counts toward averages. App rows only (chat-logged rows carry chat times).
+   Rows must be one date, oldest first. */
+function restStats(rows){
+  const out={ byEx:{}, between:0, breaks:0 }, app=rows.filter(x=>x.source==="app");
+  for(let i=1;i<app.length;i++){
+    const a=app[i-1], b=app[i], g=(new Date(b.logged_at)-new Date(a.logged_at))/1000;
+    if(a.exercise===b.exercise && a.side==="L" && b.side==="R") continue;   // switching sides isn't rest
+    if(g<20) continue;
+    if(g>600){ out.breaks+=g; continue; }
+    out.between+=g;
+    if(a.exercise===b.exercise) (out.byEx[b.exercise] ??= []).push(g);
+  }
+  return out;
+}
+const avg = a => a.reduce((x,y)=>x+y,0)/a.length;
 
 function decorate(detail, item){
   const name=item.n, box=document.createElement("div");
@@ -935,14 +1013,15 @@ function decorate(detail, item){
   const last = todaySets(name).at(-1) || (hl0 ? {weight_lb:hl0[0], reps:hl0[1], duration_sec:hl0[2]} : null);
   let w = last?.weight_lb ?? 0, r = last?.reps ?? 5, s = last?.duration_sec ?? 0;
   let touched = false, touchedR = false, swInt = null;
-  const timed = /sec/.test(item.unit||"") || !!h?.hasSecs ||
+  const holds = byTime(name), sides = !!item.sides;
+  const timed = holds || /sec/.test(item.unit||"") || !!h?.hasSecs ||
     todaySets(name).some(x=>x.duration_sec) || !!last?.duration_sec;
 
   box.innerHTML =
     '<div class="wrow"><button class="hbtn" data-k="w" data-d="-1">−</button>'+
       '<div class="scrubval" data-k="w"><span class="num wv"></span><small>LB · TAP TO TYPE · ±5 · HOLD ±2½</small></div>'+
       '<button class="hbtn" data-k="w" data-d="1">+</button></div>'+
-    '<div class="wrow"><button class="hbtn" data-k="r" data-d="-1">−</button>'+
+    '<div class="wrow rrow"'+(holds?' style="display:none"':'')+'><button class="hbtn" data-k="r" data-d="-1">−</button>'+
       '<div class="scrubval" data-k="r"><span class="num rv"></span><small>REPS</small></div>'+
       '<button class="hbtn" data-k="r" data-d="1">+</button></div>'+
     '<div class="wrow trow" style="display:none"><button class="hbtn" data-k="s" data-d="-1">−</button>'+
@@ -960,6 +1039,10 @@ function decorate(detail, item){
 
   const q=x=>box.querySelector(x);
   const showTime=()=>{ q(".trow").style.display="flex"; q(".timelink").style.display="none"; };
+  /* sides: which side is owed (counts uneven), or null when both are even */
+  const owed=()=>{ if(!sides) return null;
+    const t=todaySets(name), L=t.filter(x=>x.side==="L").length, R=t.filter(x=>x.side==="R").length;
+    return L>R ? "R" : R>L ? "L" : null; };
   const refresh=()=>{
     if(!touched && w===0 && !todaySets(name).length && hist[name]?.last){
       const ls=hist[name].last.sets.at(-1); w=ls[0]??0; r=ls[1]??r; s=ls[2]??s;
@@ -970,11 +1053,13 @@ function decorate(detail, item){
     q(".plates").innerHTML = BARBELL.has(name)&&w>0 ?
       'per side: '+plates(w, barFor(name))+' · <b>bar '+barFor(name)+'</b>' : "";
     const e=e1rm(w||null,r), hb=hist[name]?.best;
-    q(".e1rm").innerHTML = (e?('this set e1RM <b>'+e+'</b>'):'') +
+    const bs=Math.max(hist[name]?.bestS?.s||0, ...todaySets(name).map(x=>x.duration_sec||0));
+    q(".e1rm").innerHTML = holds ? (bs ? 'best hold <b>'+bs+'s</b>' : '') : (e?('this set e1RM <b>'+e+'</b>'):'') +
       (hb?.e1 ? (e?' · ':'')+'best '+hb.e1+' ('+hb.d+')' : '');
     const hl=hist[name]?.last;
-    q(".ghost").textContent = hl ? "last · "+hl.d+" · "+hl.sets.map(x=>fmtSet({weight_lb:x[0],reps:x[1],duration_sec:x[2]})).join("  ") : "";
-    q(".logbtn").textContent = editing ? "UPDATE SET" : "LOG SET";
+    q(".ghost").textContent = hl ? "last · "+hl.d+" · "+fmtSets(hl.sets.map(unTrip)) : "";
+    q(".logbtn").textContent = editing ? "UPDATE SET" : !sides ? "LOG SET" :
+      owed() ? "LOG "+owed()+" SIDE" : "LOG L + R";
     q(".editlinks").style.display = editing ? "block" : "none";
     const chips=q(".chips"); chips.innerHTML="";
     todaySets(name).forEach(x=>{
@@ -1058,7 +1143,7 @@ function decorate(detail, item){
     inp.onclick=ev=>ev.stopPropagation();
     inp.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); inp.blur(); } };
     inp.focus(); inp.select(); };
-  box.querySelector(".tbtn").onclick=()=>startTimer(/5×3|4×5/.test(item.load||"")?180:90, name);
+  box.querySelector(".tbtn").onclick=()=>startTimer(restFor(item), name);
   box.querySelector(".statslink").onclick=()=>openSheet(name);
   box.querySelector(".editlinks .del").onclick=()=>{
     const s=local.find(x=>x.id===editing); if(!s) { editing=null; refresh(); return; }
@@ -1078,12 +1163,13 @@ function decorate(detail, item){
     big.querySelector(".hn").textContent=n; big.querySelector("small").textContent=lbl; };
   const swReset=()=>{ clearInterval(cdInt); clearInterval(swInt); cdInt=swInt=null;
     swb.textContent="▶"; swb.classList.remove("run"); big.className="holdbig"; };
-  const swGo=()=>{ const t0=Date.now(); s=0;
+  const swGo=()=>{ const t0=Date.now(); s=0; touched=true;   // or refresh() on stop swaps in last session's time
+   
     swInt=setInterval(()=>{ s=Math.round((Date.now()-t0)/1000);
       q(".sv").textContent=s; bigShow(s||"GO",s?"SEC · TAP TO LOG":"",!s); },250); };
   swb.onclick=()=>{
     if(cdInt){ swReset(); refresh(); return; }                   // cancel during countdown
-    if(swInt){ swReset(); refresh(); if(s>0) box.querySelector(".logbtn").onclick(); return; }   // Done → log it
+    if(swInt){ swReset(); refresh(); if(s>0) logSet(true); return; }   // Done → log it
     let n=3; swb.textContent="■"; swb.classList.add("run");
     bigShow(n,"GET READY · TAP TO CANCEL",true); beep(660,120); if(navigator.vibrate) navigator.vibrate(60);
     cdInt=setInterval(()=>{ n--;
@@ -1093,11 +1179,15 @@ function decorate(detail, item){
       swGo(); },1000);
   };
   big.onclick=()=>swb.onclick();
-  box.querySelector(".logbtn").onclick=()=>{
+  /* fromTimer: a timed hold is one side at a time, so it logs one row (L, then R).
+     A plain tap logs the L + R pair, or just the side still owed. Rest starts once both are in. */
+  const logSet=fromTimer=>{
     if(cdInt){ swReset(); refresh(); return; }   // LOG SET mid-countdown just cancels it
-    if(swInt){ swReset(); refresh(); }          // stop a running hold and take its time
+    if(swInt){ swReset(); refresh(); fromTimer=true; }   // stop a running hold and take its time
     const secs = s>0 ? Math.round(s) : null;
-    const reps = (secs && !touchedR) ? null : r;   // pure hold: no phantom rep count
+    const reps = holds || (secs && !touchedR) ? null : r;   // hold: no phantom rep count
+    if(holds && !secs){
+      const lb=q(".logbtn"); lb.textContent="ADD SECONDS OR TAP ▶"; setTimeout(refresh,1500); return; }
     if(!reps && !secs) return;
     if(editing){
       const x=local.find(y=>y.id===editing);
@@ -1108,12 +1198,15 @@ function decorate(detail, item){
       LS.set("wt_sess", { id:crypto.randomUUID(), start:new Date().toISOString(), d:todayISO() });
       acquireWakeLock();
     }
-    local.push({ id:crypto.randomUUID(), logged_at:new Date().toISOString(),
+    const due=owed(), now=Date.now();
+    const log = !sides ? [null] : due ? [due] : fromTimer ? ["L"] : ["L","R"];
+    log.forEach((side,i)=>local.push({ id:crypto.randomUUID(), logged_at:new Date(now+i).toISOString(),
       session_date:todayISO(), exercise:name, weight_lb:w||null, reps:reps,
-      duration_sec:secs, source:"app", synced:false });
+      duration_sec:secs, side, source:"app", synced:false }));
     touchedR=false; saveLocal(); sync(); refresh();
-    startTimer(/5×3|4×5/.test(item.load||"")?180:90, name);
+    if(!owed()) startTimer(restFor(item), name);
   };
+  box.querySelector(".logbtn").onclick=()=>logSet(false);
   refresh();
   refreshers[name] = refresh;
   detail.insertBefore(box, detail.firstChild);
@@ -1121,7 +1214,7 @@ function decorate(detail, item){
 
 function opened(item){
   const h=hist[item.n];
-  if(!h || Date.now()-h.at > 6*3600e3) fetchHist(item.n).then(()=>refreshers[item.n]?.());
+  if(!h || !h.rest || Date.now()-h.at > 6*3600e3) fetchHist(item.n).then(()=>refreshers[item.n]?.());
 }
 
 /* ---------- screen wake lock (active session keeps display on) ---------- */
@@ -1179,7 +1272,7 @@ async function completeWorkout(){
   const vol=Math.round(sets.reduce((a,x)=>a+(x.weight_lb||0)*(x.reps||0),0));
   const row={ id:s.id, session_date:todayISO(), started_at:s.start,
     completed_at:new Date().toISOString(), duration_sec:dur,
-    sets_count:sets.length, volume_lb:vol, source:"app" };
+    sets_count:setCount(sets), volume_lb:vol, source:"app" };
   localStorage.removeItem("wt_sess");
   releaseWakeLock();
   let num=null;
@@ -1189,7 +1282,7 @@ async function completeWorkout(){
     else { sessq.push(row); saveLocal(); }
   } else { sessq.push(row); saveLocal(); }
   completeBar();
-  celebrate(num, dur, vol, sets.length);
+  celebrate(num, dur, vol, setCount(sets));
 }
 
 function celebrate(num, dur, vol, n){
@@ -1235,16 +1328,16 @@ function prevSession(content, dayKey){
     if(fresh || prevTried[dayKey] || !session || !navigator.onLine) { draw(); return; }
     prevTried[dayKey] = true;
     const { data, error } = await sb.from(TABLE)
-      .select("session_date,exercise,weight_lb,reps,duration_sec,logged_at")
+      .select("session_date,exercise,weight_lb,reps,duration_sec,side,logged_at")
       .in("exercise", Object.keys(toProg)).lt("session_date", t)
       .order("session_date",{ascending:false}).order("logged_at").limit(500);
     if(error || !data){ draw(); return; }
     const by = {};
     data.filter(r=>r.weight_lb==null || r.weight_lb<600).forEach(r=>{
-      ((by[r.session_date] ??= {})[toProg[r.exercise]] ??= []).push(fmtSet(r)); });
+      ((by[r.session_date] ??= {})[toProg[r.exercise]] ??= []).push(r); });
     const d = Object.keys(by).sort().at(-1);
     prevC[dayKey] = { at:Date.now(), t, d:d||null,
-      rows: d ? progNames.filter(n=>by[d][n]).map(n=>[n, by[d][n].join("  ")]) : [] };
+      rows: d ? progNames.filter(n=>by[d][n]).map(n=>[n, fmtSets(by[d][n])]) : [] };
     LS.set("wt_prev", prevC);
     draw();
   };
@@ -1252,6 +1345,24 @@ function prevSession(content, dayKey){
   refreshers.__prev = ()=>go().catch(()=>{});   // re-run after sign-in / sync
   go().catch(()=>{});
 }
+
+/* time-scaled line chart with subtle labeled reference lines */
+const lineSvg=(pts,color)=>{
+  const W=320,H=86,PL=4,PR=30,PT=8,PB=15;
+  const t0=pts[0].t, t1=pts[pts.length-1].t, tr=(t1-t0)||1;
+  const vs=pts.map(p=>p.v), mn=Math.min(...vs), mx=Math.max(...vs), rng=(mx-mn)||1;
+  const X=t=>PL+(t-t0)/tr*(W-PL-PR), Y=v=>PT+(1-(v-mn)/rng)*(H-PT-PB);
+  const line=pts.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ");
+  const refs=[...new Set([mx,(mn+mx)/2,mn].map(Math.round))].map(v=>
+    '<line x1="'+PL+'" y1="'+Y(v).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+Y(v).toFixed(1)+'" stroke="#28313E" stroke-dasharray="2 4" stroke-width="0.7"/>'+
+    '<text x="'+(W-PR+3)+'" y="'+(Y(v)+2.5).toFixed(1)+'" font-size="7.5" fill="#566374" font-family="ui-monospace,monospace">'+v.toLocaleString()+'</text>').join("");
+  const fmt=t=>{const d=new Date(t); return (d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);};
+  const xts=[...new Set([t0,(t0+t1)/2,t1].map(fmt))];
+  const xt=xts.map((lab,i)=>{const t=[t0,(t0+t1)/2,t1][i];
+    return '<text x="'+X(t).toFixed(1)+'" y="'+(H-3)+'" text-anchor="'+(i===0?"start":i===xts.length-1?"end":"middle")+'" font-size="7.5" fill="#566374" font-family="ui-monospace,monospace">'+lab+'</text>';}).join("");
+  return '<div class="spark2"><svg viewBox="0 0 '+W+' '+H+'">'+refs+xt+
+    '<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.5"/></svg></div>';
+};
 
 /* ---------- global history ---------- */
 async function openHist(){
@@ -1262,8 +1373,12 @@ async function openHist(){
   const { data, count } = await sb.from("workout_sessions")
     .select("*",{count:"exact"}).order("session_date",{ascending:false}).limit(400);
   if(!data){ sh.innerHTML='<h3>History</h3><div class="sub">failed to load</div>'; return; }
+  const durs=data.filter(s=>s.duration_sec).slice(0,60).reverse()
+    .map(s=>({ t:new Date(s.session_date+"T12:00").getTime(), v:s.duration_sec/60 }));
   sh.innerHTML =
     '<h3>History</h3><div class="sub">'+count+' workouts · since '+(data.at(-1)?.session_date.slice(0,4)||"")+'</div>'+
+    (durs.length>=3 ? '<div class="chartlbl">workout length (min) · last '+durs.length+' avg '+
+      Math.round(avg(durs.map(x=>x.v)))+'</div>'+lineSvg(durs,"#6FD3E8") : '')+
     '<div class="histrows">'+data.map((s,i)=>
       '<div class="histrow" data-d="'+s.session_date+'"><span><b>#'+(count-i)+'</b> '+s.session_date+'</span>'+
       '<span>'+(s.duration_sec?fmtDur(s.duration_sec):"—")+' · '+(s.sets_count||0)+' sets · '+
@@ -1274,13 +1389,19 @@ async function openHist(){
 async function openDay(d){
   const sh=document.getElementById("sheet");
   sh.innerHTML='<h3>'+d+'</h3><div class="sub">loading…</div>';
-  const { data } = await sb.from(TABLE).select("exercise,weight_lb,reps,duration_sec,logged_at")
+  const { data } = await sb.from(TABLE).select("exercise,weight_lb,reps,duration_sec,side,source,logged_at")
     .eq("session_date", d).order("logged_at");
   const by={};
-  (data||[]).forEach(r=>{ (by[r.exercise] ??= []).push(fmtSet(r)); });
+  (data||[]).forEach(r=>{ (by[r.exercise] ??= []).push(r); });
+  const rs=restStats(data||[]), rex=Object.entries(rs.byEx);
   sh.innerHTML='<a class="backlink">‹ all workouts</a><h3>'+d+'</h3>'+
     '<table class="sesstable">'+Object.entries(by).map(([ex,sets])=>
-      '<tr><td>'+ex+'</td><td>'+sets.join("  ")+'</td></tr>').join("")+'</table>';
+      '<tr><td>'+ex+'</td><td>'+fmtSets(sets)+'</td></tr>').join("")+'</table>'+
+    (rs.between||rs.breaks ? '<div class="chartlbl">between sets '+fmtDur(rs.between)+
+      (rs.breaks?' · breaks over 10 min '+fmtDur(rs.breaks):'')+'</div>' : '')+
+    (rex.length ? '<table class="sesstable">'+rex.map(([ex,g])=>
+      '<tr><td>'+ex+'</td><td>avg '+fmtDur(avg(g))+' · target '+fmtDur(restFor(ITEM[ex]))+'</td></tr>').join("")+
+      '</table><div class="sub">Set logged to next set logged. Skips gaps under 20s.</div>' : '');
   sh.querySelector(".backlink").onclick=openHist;
 }
 
@@ -1304,33 +1425,19 @@ window.addEventListener("popstate", ()=>{
 });
 
 function openSheet(name, isRetry){
-  const h=hist[name], sh=document.getElementById("sheet");
+  const h=hist[name], sh=document.getElementById("sheet"), holds=byTime(name);
   const tSets=todaySets(name);
+  const todayS=Math.max(0,...tSets.map(s=>s.duration_sec||0)), totS=tSets.reduce((a,s)=>a+(s.duration_sec||0),0);
+  const bestS=Math.max(h?.bestS?.s||0, todayS);
+  const tile=(n,l)=>'<div class="stat"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';
   const todayBest=Math.max(0,...tSets.map(s=>e1rm(s.weight_lb,s.reps)||0));
   const totalSets=(h?.recent||[]).reduce((a,s)=>a+s.sets.length,0);
   const todayVol=Math.round(tSets.reduce((a,s)=>a+(s.weight_lb||0)*(s.reps||0),0));
-  /* time-scaled line chart with subtle labeled reference lines */
-  const lineSvg=(pts,color)=>{
-    const W=320,H=86,PL=4,PR=30,PT=8,PB=15;
-    const t0=pts[0].t, t1=pts[pts.length-1].t, tr=(t1-t0)||1;
-    const vs=pts.map(p=>p.v), mn=Math.min(...vs), mx=Math.max(...vs), rng=(mx-mn)||1;
-    const X=t=>PL+(t-t0)/tr*(W-PL-PR), Y=v=>PT+(1-(v-mn)/rng)*(H-PT-PB);
-    const line=pts.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ");
-    const refs=[...new Set([mx,(mn+mx)/2,mn].map(Math.round))].map(v=>
-      '<line x1="'+PL+'" y1="'+Y(v).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+Y(v).toFixed(1)+'" stroke="#28313E" stroke-dasharray="2 4" stroke-width="0.7"/>'+
-      '<text x="'+(W-PR+3)+'" y="'+(Y(v)+2.5).toFixed(1)+'" font-size="7.5" fill="#566374" font-family="ui-monospace,monospace">'+v.toLocaleString()+'</text>').join("");
-    const fmt=t=>{const d=new Date(t); return (d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);};
-    const xts=[...new Set([t0,(t0+t1)/2,t1].map(fmt))];
-    const xt=xts.map((lab,i)=>{const t=[t0,(t0+t1)/2,t1][i];
-      return '<text x="'+X(t).toFixed(1)+'" y="'+(H-3)+'" text-anchor="'+(i===0?"start":i===xts.length-1?"end":"middle")+'" font-size="7.5" fill="#566374" font-family="ui-monospace,monospace">'+lab+'</text>';}).join("");
-    return '<div class="spark2"><svg viewBox="0 0 '+W+' '+H+'">'+refs+xt+
-      '<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.5"/></svg></div>';
-  };
   let charts="";
   const sp=h?.spark;
   if(sp && sp.length>=3){
     const P=k=>sp.map(p=>({t: p.t || new Date(p.d+"T12:00").getTime(), v: p[k]||0}));
-    charts =
+    if(!holds) charts =
       '<div class="chartlbl">e1RM · peak '+Math.max(...sp.map(p=>p.e1))+'</div>'+
       lineSvg(P("e1"), "#6FD3E8");
     if(sp.some(p=>p.maxw>0))
@@ -1339,22 +1446,33 @@ function openSheet(name, isRetry){
     if(sp.some(p=>p.maxs>0))
       charts += '<div class="chartlbl">longest hold (sec) · peak '+Math.max(...sp.map(p=>p.maxs||0))+'s</div>'+
         lineSvg(P("maxs"), "#7ee0a3");
-    charts += '<div class="chartlbl">session volume (lb) · peak '+Math.max(...sp.map(p=>p.vol||0)).toLocaleString()+'</div>'+
+    if(!holds) charts += '<div class="chartlbl">session volume (lb) · peak '+Math.max(...sp.map(p=>p.vol||0)).toLocaleString()+'</div>'+
       lineSvg(P("vol"), "#FFC93C");
   }
+  const rest=h?.rest||[];
+  if(rest.length){
+    const n=rest.reduce((a,x)=>a+x.n,0);
+    charts += '<div class="chartlbl">set to set · avg '+fmtDur(rest.reduce((a,x)=>a+x.v*x.n,0)/n)+
+      ' · last '+fmtDur(rest.at(-1).v)+' · target '+fmtDur(restFor(ITEM[name]))+'</div>'+
+      (rest.length>=3 ? lineSvg(rest.map(x=>({t:new Date(x.d+"T12:00").getTime(), v:x.v})), "#B79CED") : '');
+  }
   const rows=(h?.recent||[]).map(s=>"<tr><td>"+s.d+"</td><td>"+
-    s.sets.map(x=>fmtSet({weight_lb:x[0],reps:x[1],duration_sec:x[2]})).join("  ")+"</td></tr>").join("");
+    fmtSets(s.sets.map(unTrip))+"</td></tr>").join("");
   sh.innerHTML =
     '<h3>'+name+'</h3><div class="sub">'+new Date().toDateString()+'</div>'+
     '<div class="statrow">'+
-      '<div class="stat"><div class="n">'+(h?.best?.e1||"—")+'</div><div class="l">best e1RM'+(h?.best?.d?' · '+h.best.d:'')+'</div></div>'+
-      '<div class="stat"><div class="n">'+(todayBest||"—")+'</div><div class="l">today e1RM</div></div>'+
-      '<div class="stat"><div class="n">'+(todayVol?todayVol.toLocaleString():"—")+'</div><div class="l">today vol</div></div>'+
-      '<div class="stat"><div class="n">'+(tSets.length||"—")+'</div><div class="l">sets today</div></div>'+
+      (holds ?
+        tile(bestS?bestS+"s":"—", "best hold"+(bestS && bestS===h?.bestS?.s ? " · "+h.bestS.d : ""))+
+        tile(todayS?todayS+"s":"—", "today best")+
+        tile(totS?totS+"s":"—", "today total") :
+        tile(h?.best?.e1||"—", "best e1RM"+(h?.best?.d?" · "+h.best.d:""))+
+        tile(todayBest||"—", "today e1RM")+
+        tile(todayVol?todayVol.toLocaleString():"—", "today vol"))+
+      tile(setCount(tSets)||"—", "sets today")+
     '</div>'+ charts +
     (rows?'<div class="chartlbl">all sessions ('+(h?.recent||[]).length+')</div><table class="sesstable">'+rows+'</table>':'<div class="sub">no history yet</div>');
   if(!sw2.classList.contains("on")){ sw2.classList.add("on"); uiOpen(); }
-  if(!isRetry && session && navigator.onLine && (!h || Date.now()-h.at > 6*3600e3))
+  if(!isRetry && session && navigator.onLine && (!h || !h.rest || Date.now()-h.at > 6*3600e3))
     fetchHist(name).then(()=>{ if(sw2.classList.contains("on")) openSheet(name, true); });
 }
 
