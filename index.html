@@ -148,6 +148,11 @@ ol.list{list-style:none;margin:0;padding:0}
 .holdbig small{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim)}
 .timelink{display:inline-block;margin:2px 0 6px;font-family:var(--mono);font-size:10px;
   letter-spacing:.1em;text-transform:uppercase;color:var(--dim);cursor:pointer;text-decoration:underline dotted}
+.prog{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.prog b{color:var(--text)}
+.prog button{display:block;width:100%;min-height:48px;margin-top:10px;background:var(--signal);color:#0F1319;border:0;border-radius:10px;font:inherit;font-weight:700}
+.prog button.back{background:none;color:var(--cold);border:1px solid var(--line);font-weight:400}
+.celebr .big.txt{font-size:44px;line-height:1.1;text-align:center;padding:0 16px}
 .actrow{display:flex;gap:8px;margin-top:10px}
 .logbtn{flex:1;min-height:52px;background:var(--signal);color:#0F1319;border:0;
   border-radius:10px;font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.12em;cursor:pointer}
@@ -297,6 +302,8 @@ const OPENER = { label:"Opener", time:"10 min", items:[
    gear = equipment needed.  swap = substitution using what you own.
    measure:"time" = hold/carry logged in seconds, no reps (use it for every new hold).
    sides:true = done on each side; one tap logs an L + R pair.
+   prog/step/from/goal = one step of a skill progression (seconds). Only the current step can
+   be logged. rack:true = locked until the rack is confirmed secure in the app.
    ============================================================ */
 const DAYS = {
 1:{name:"Squat + Jump", dur:"~52 min", blocks:[
@@ -409,11 +416,29 @@ const DAYS = {
      cues:["Don't lean away from the weight","Whichever side is worse gets an extra set"],
      demo:yt("suitcase carry anti lateral flexion technique")}
   ]},
-  {label:"Frontal plane", time:"18 min", items:[
-    {n:"Tuck flag progression", measure:"time", sides:true, load:"8", unit:"min", new:true, gear:"Rack upright",
-     sub:"Anti-lateral-flexion isometric. The spine stays rigid.",
-     cues:["<strong>1.</strong> Straight-arm side plank, top hand overhead — 3×30s/side → 60s","<strong>2.</strong> Side plank, top leg lifted","<strong>3.</strong> Rack-upright tuck holds — 3×5–10s/side","<strong>Top hand PULLS, bottom hand PUSHES.</strong> That's the whole flag","Knees tight. Don't chase horizontal — just get airborne","Both sides equally. Asymmetry compounds","Straddle and full flag deferred to 2027"],
-     demo:yt("tuck human flag progression tutorial")},
+  {label:"Human flag · one step per session", time:"8 min", items:[
+    {n:"Flag 1 · Straight-arm side plank", prog:"flag", step:1, from:15, goal:30, load:"3×15–30", unit:"sec/side", measure:"time", sides:true, gear:"Floor",
+     sub:"Bottom hand under the shoulder, top arm reaching past your head.",
+     cues:["Elbow straight, feet stacked, one line from head to heels. <strong>Push the floor away</strong>","<strong>Ends when:</strong> your hips sag or roll, or the bottom shoulder sinks toward your ear","L = left hand on the bottom","<strong>Stop for the day:</strong> back pain, numbness or tingling, sharp shoulder, elbow or wrist pain, or new popping in your right shoulder. Next time, use your last pain-free step"],
+     demo:yt("straight arm side plank form")},
+    {n:"Flag 2 · Top leg raised", prog:"flag", step:2, from:10, goal:20, load:"3×10–20", unit:"sec/side", measure:"time", sides:true, gear:"Floor",
+     sub:"Step 1 position, top leg lifted to about hip height.",
+     cues:["Knee straight, toes facing forward. Keep pushing the floor away","<strong>Ends when:</strong> your hips drop or roll, or the leg comes down","L = left hand on the bottom","<strong>Stop for the day:</strong> back pain, numbness or tingling, sharp shoulder, elbow or wrist pain, or new popping in your right shoulder. Next time, use your last pain-free step"],
+     demo:yt("straight arm side plank top leg raise")},
+    {n:"Flag 3 · Rack grip, both feet down", prog:"flag", step:3, from:10, goal:20, load:"3×10–20", unit:"sec/side", measure:"time", sides:true, rack:true, gear:"Rack upright, secured",
+     sub:"Arms do the work. Both feet stay on the floor.",
+     cues:["<strong>The rack gets pulled sideways here.</strong> It must be secured against tipping. If it shifts at all, stop","Side-on to the upright. Bottom hand at about hip height, arm straight, <strong>PUSHING</strong>. Top hand overhead, <strong>PULLING</strong>","Chest faces forward, not the rack. Lean your hips away and take weight off your feet","<strong>Ends when:</strong> the bottom elbow bends, or your chest or hips twist","L = left hand on the bottom","<strong>Never jump or kick in, never drop out.</strong> Feet leave and return slowly. No twisting or side bending","<strong>Stop for the day:</strong> back pain, numbness or tingling, sharp shoulder, elbow or wrist pain, or new popping in your right shoulder. Next time, use your last pain-free step"],
+     demo:yt("human flag grip beginner feet on floor progression")},
+    {n:"Flag 4 · Rack grip, one foot down", prog:"flag", step:4, from:5, goal:10, load:"3×5–10", unit:"sec/side", measure:"time", sides:true, rack:true, gear:"Rack upright, secured",
+     sub:"Step 3 with one knee tucked and the other toes light on the floor.",
+     cues:["<strong>The rack gets pulled sideways here.</strong> It must be secured against tipping. If it shifts at all, stop","Put as little weight as you can on the floor foot","<strong>Ends when:</strong> you twist, the bottom elbow bends, or you have to push off the floor foot","L = left hand on the bottom","<strong>Never jump or kick in, never drop out.</strong> Feet leave and return slowly. No twisting or side bending","<strong>Stop for the day:</strong> back pain, numbness or tingling, sharp shoulder, elbow or wrist pain, or new popping in your right shoulder. Next time, use your last pain-free step"],
+     demo:yt("tuck human flag assisted one foot progression")},
+    {n:"Flag 5 · Tuck flag", prog:"flag", step:5, from:3, goal:10, load:"3×3–10", unit:"sec/side", measure:"time", sides:true, rack:true, gear:"Rack upright, secured",
+     sub:"Both feet up, knees together. This is the goal.",
+     cues:["<strong>The rack gets pulled sideways here.</strong> It must be secured against tipping. If it shifts at all, stop","From step 4, slowly bring the second knee up to the first. Spine rigid. Don't chase horizontal","Lower one foot at a time","<strong>Ends when:</strong> you twist, the bottom elbow bends, or you start to slide","Straddle and full flag are deferred to 2027","L = left hand on the bottom","<strong>Never jump or kick in, never drop out.</strong> Feet leave and return slowly. No twisting or side bending","<strong>Stop for the day:</strong> back pain, numbness or tingling, sharp shoulder, elbow or wrist pain, or new popping in your right shoulder. Next time, use your last pain-free step"],
+     demo:yt("tuck human flag hold tutorial")}
+  ]},
+  {label:"Frontal plane", time:"10 min", items:[
     {n:"Pallof press", sides:true, load:"3×12", unit:"per side", new:true, gear:"Cable or band",
      sub:"Anti-rotation. Direct freestyle transfer.",
      cues:["Cable at chest height, press straight out","The job is not letting the cable rotate you","Slow. Resist, don't fight"],
@@ -664,7 +689,13 @@ function loadHTML(item, locked){
    weight×reps like "235×8" or "50×12" is left alone. */
 const setsWords = t => String(t).replace(/(^|[^\d.])([1-9])×(\d|max)/g, "$1$2 sets × $3");
 
+/* skill progressions: {flag:{step, since, earned, rack}} on this phone */
+function progState(id){
+  try{ return {step:1, ...(JSON.parse(localStorage.getItem("wt_prog"))||{})[id]}; }catch{ return {step:1}; }
+}
+
 function exerciseNode(item, idx){
+  const cur = item.prog ? progState(item.prog) : null;
   const locked = item.week && weekNum>0 && weekNum<item.week;
   const li=document.createElement("li");
   li.className="ex"+(locked?" locked":"");
@@ -677,6 +708,9 @@ function exerciseNode(item, idx){
 
   let tags="";
   if(!locked && item.new) tags+='<span class="tag new">NEW</span>';
+  if(cur && item.step===cur.step) tags+='<span class="tag new">DO THIS</span>';
+  else if(cur && item.step<cur.step) tags+='<span class="tag new">DONE</span>';
+  else if(cur && item.rack && !cur.rack) tags+='<span class="tag swap">LOCKED</span>';
   if(!locked && item.swap) tags+='<span class="tag swap">SUB</span>';
 
   btn.innerHTML =
@@ -715,7 +749,8 @@ function exerciseNode(item, idx){
     if(window.WT) open ? WT.uiOpen() : WT.uiClose();
   };
   li.appendChild(btn); li.appendChild(detail);
-  if(idx!=null && !locked && window.WT) WT.decorate(detail,item);
+  if(cur && window.WT) WT.progress(detail,item);
+  if(idx!=null && !locked && window.WT && (!cur || item.step===cur.step)) WT.decorate(detail,item);
   return li;
 }
 
@@ -1073,6 +1108,7 @@ function decorate(detail, item){
         refresh(); };
       chips.appendChild(c);
     });
+    progDraw[name]?.();
     WT.completeBar && WT.completeBar();
   };
 
@@ -1205,6 +1241,8 @@ function decorate(detail, item){
       duration_sec:secs, side, source:"app", synced:false }));
     touchedR=false; saveLocal(); sync(); refresh();
     if(!owed()) startTimer(restFor(item), name);
+    if(item.prog && !progState(item.prog).earned && progVerdict(item)==="up"){
+      setProg(item.prog, {earned:true}); progCelebrate(item); }
   };
   box.querySelector(".logbtn").onclick=()=>logSet(false);
   refresh();
@@ -1230,6 +1268,70 @@ document.addEventListener("visibilitychange", ()=>{
   if(document.visibilityState==="visible" && curSess()) acquireWakeLock();
   else releaseWakeLock();
 });
+
+/* ---------- skill progressions ---------- */
+/* Move up: last two sessions at this step each have 3+ sets a side, every set at goal.
+   Move down: last two sessions each have a set under the starting time. Only sessions since
+   the step was chosen count, and today counts once it has 3 sets a side. */
+const PROG_NAME = { flag:"Human flag" };
+const progDraw = {};   // exercise name -> redraw its panel
+function setProg(id, patch){
+  const all=LS.get("wt_prog", {}); all[id]={...progState(id), ...patch}; LS.set("wt_prog", all);
+}
+function progVerdict(item){
+  const by={}, t=todayISO(), since=progState(item.prog).since||"";
+  (hist[item.n]?.recent||[]).forEach(x=>{ by[x.d]=x.sets.map(unTrip); });
+  const mine={};
+  local.filter(x=>x.exercise===item.n).forEach(x=>{ (mine[x.session_date] ??= []).push(x); });
+  Object.entries(mine).forEach(([d,xs])=>{ if(d===t || xs.length>=(by[d]?.length||0)) by[d]=xs; });
+  if(!mine[t] && local.length) delete by[t];   // today's sets were deleted here; cache is stale
+  const n=(xs,s)=>xs.filter(x=>x.side===s).length;
+  const full=xs=>n(xs,"L")>=3 && n(xs,"R")>=3;
+  const two=Object.keys(by).filter(d=>d>=since && (d!==t || full(by[d]))).sort().slice(-2).map(d=>by[d]);
+  if(two.length<2) return null;
+  if(two.every(xs=>full(xs) && xs.every(x=>(x.duration_sec||0)>=item.goal))) return "up";
+  if(item.step>1 && two.every(xs=>xs.some(x=>(x.duration_sec||0)<item.from))) return "down";
+  return null;
+}
+const progSteps = id => Object.values(ITEM).filter(i=>i.prog===id).sort((a,b)=>a.step-b.step);
+function progCelebrate(item){
+  const last=item.step===progSteps(item.prog).length;
+  showCelebration(last?"GOAL HIT":"STEP "+item.step+" DONE",
+    PROG_NAME[item.prog]+'<br>'+item.goal+'s, 3 sets a side, twice in a row', true);
+}
+function goStep(item, step, party){
+  setProg(item.prog, { step, since:todayISO(), earned:false });
+  const after=()=>{ render(); if(party) progCelebrate(item); };
+  if(history.state && history.state.wt){ window.addEventListener("popstate", after, {once:true}); history.back(); }
+  else after();
+}
+function progress(detail, item){
+  const box=document.createElement("div"); box.className="prog";
+  const draw=()=>{
+    const st=progState(item.prog), all=progSteps(item.prog), next=all.find(i=>i.step===item.step+1);
+    const btn=(txt,fn,cls)=>{ const b=document.createElement("button"); b.textContent=txt;
+      if(cls) b.className=cls; b.onclick=fn; box.appendChild(b); };
+    box.innerHTML='<b>Start:</b> 3 sets × '+item.from+'s a side<br><b>'+(next?'Move up at':'Goal')+':</b> 3 sets × '+
+      item.goal+'s on both sides, two sessions in a row';
+    const say=h=>box.insertAdjacentHTML("beforeend",'<br><br>'+h);
+    if(item.step<st.step){ say("You've moved past this step.");
+      btn("GO BACK TO STEP "+item.step, ()=>goStep(item,item.step), "back"); return; }
+    if(item.step>st.step){
+      say(item.rack && !st.rack ? "<b>Locked.</b> Finish the steps before this, and secure your rack against tipping sideways."
+        : "Finish step "+(item.step-1)+" first."); return; }
+    const v=progVerdict(item);
+    if(v==="up" && !next) say("<b>Goal reached.</b> Stay at this step. Straddle and full flag wait until 2027.");
+    else if(v==="up" && next.rack && !st.rack){
+      say("<b>You've earned step "+next.step+".</b> It pulls the rack sideways. Confirm only if the rack is bolted down or secured against tipping sideways. Until then, stay here.");
+      btn("MY RACK IS SECURED", ()=>{ setProg(item.prog,{rack:true}); draw(); }); }
+    else if(v==="up"){ say("<b>You've earned step "+next.step+".</b> Start it next session.");
+      btn("MOVE UP TO STEP "+next.step, ()=>goStep(item,next.step,!st.earned)); }
+    else if(v==="down"){ say("<b>Under "+item.from+"s two sessions in a row.</b> Drop back a step.");
+      btn("GO BACK TO STEP "+(item.step-1), ()=>goStep(item,item.step-1), "back"); }
+  };
+  draw(); progDraw[item.n]=draw;
+  detail.insertBefore(box, detail.firstChild);
+}
 
 /* ---------- workout clock + complete ---------- */
 const fmtDur = s => s>=3600 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
@@ -1286,16 +1388,22 @@ async function completeWorkout(){
 }
 
 function celebrate(num, dur, vol, n){
+  showCelebration("#"+(num??"—"), 'WORKOUT COMPLETE<br>'+fmtDur(dur)+' · '+n+' set'+(n===1?'':'s')+' · '+vol.toLocaleString()+' lb moved');
+}
+function showCelebration(big, sub, isText){
   const o=document.createElement("div"); o.className="celebr";
   o.innerHTML =
     Array.from({length:7},(_,i)=>'<span class="spk" style="left:'+(12+i*12)+'%;top:'+(38+(i%3)*14)+'%;animation-delay:'+(i*0.09)+'s">✦</span>').join("")+
-    '<div class="big">#'+(num??"—")+'</div>'+
-    '<div class="sub2">WORKOUT COMPLETE<br>'+fmtDur(dur)+' · '+n+' set'+(n===1?'':'s')+' · '+vol.toLocaleString()+' lb moved</div>';
-  o.onclick=()=>{ if(o.isConnected){ o.remove(); uiClose(); } };
+    '<div class="big'+(isText?' txt':'')+'">'+big+'</div><div class="sub2">'+sub+'</div>';
+  /* let popstate remove it: removing it first made the same "back" close the open exercise too */
+  let closing=false;
+  const close=()=>{ if(closing || !o.isConnected) return; closing=true;
+    if(history.state && history.state.wt) history.back(); else o.remove(); };
+  o.onclick=close;
   document.body.appendChild(o);
   uiOpen();
   if(navigator.vibrate) navigator.vibrate([100,60,100,60,200]);
-  setTimeout(()=>{ if(o.isConnected){ o.remove(); uiClose(); } }, 6000);
+  setTimeout(close, 6000);
 }
 
 /* ---------- last time: previous session of this day type ---------- */
@@ -1530,7 +1638,7 @@ function authRow(){
 sb.auth.onAuthStateChange((_e,s)=>{ session=s; authRow(); if(s) sync(); });
 window.addEventListener("online", sync);
 
-window.WT = { decorate, opened, authRow, completeBar, uiOpen, uiClose, prevSession };
+window.WT = { decorate, progress, opened, authRow, completeBar, uiOpen, uiClose, prevSession };
 render();
 sync();
 if(curSess()) acquireWakeLock();   // app reopened mid-workout: keep the screen on
