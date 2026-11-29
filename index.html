@@ -286,15 +286,37 @@ const yt = q => "https://www.youtube.com/results?search_query="+encodeURICompone
 /* ============================================================
    OPENER
    ============================================================ */
+/* Handstand steps. Skill Day lists all five; every other training day's opener gets just the
+   current one (openerFor), so a page never has two loggers for the same step. */
+const HANDSTAND = [
+  {n:"Handstand 1 · Chest-to-wall hold", prog:"handstand", step:1, from:15, goal:60, load:"3×15–60", unit:"sec", measure:"time", gear:"Wall",
+   sub:"Belly to the wall. Arms locked, shoulders by your ears.",
+   cues:["Hands about 6\" from the wall. Closer is more vertical","<strong>Ribs down, glutes squeezed, toes pointed.</strong> Straight line: wrists → shoulders → hips → heels","Film from the side weekly","<strong>Ends when:</strong> your back arches, your ribs flare, or your elbows bend","<strong>Clear floor space. Never train this tired.</strong> Come down before your shape breaks","On opener days, finish with finger-pressure pulses 3×20","<strong>Stop for the day:</strong> wrist pain, sharp shoulder pain, back pain, or numbness or tingling. Next time, use your last pain-free step"],
+   demo:yt("chest to wall handstand hold technique")},
+  {n:"Handstand 2 · One foot off", prog:"handstand", step:2, from:5, goal:15, load:"3×5–15", unit:"sec", measure:"time", gear:"Wall",
+   sub:"Step 1 line, one foot an inch or two off the wall.",
+   cues:["Chest to wall. Float one foot and keep the rest of you still","Switch feet between sets","Log your best 3 holds, not every attempt. The ▶ timer logs every hold, so delete the extras or type them in with + and −","<strong>Ends when:</strong> your back arches, your ribs flare, or your elbows bend","<strong>Clear floor space. Never train this tired.</strong> Come down before your shape breaks","On opener days, finish with finger-pressure pulses 3×20","<strong>Stop for the day:</strong> wrist pain, sharp shoulder pain, back pain, or numbness or tingling. Next time, use your last pain-free step"],
+   demo:yt("chest to wall handstand one foot off wall drill")},
+  {n:"Handstand 3 · Both feet off", prog:"handstand", step:3, from:1, goal:5, load:"3×1–5", unit:"sec", measure:"time", gear:"Wall",
+   sub:"Float both feet, balance, touch back softly.",
+   cues:["<strong>Cartwheel out to bail, either side.</strong> If it isn't automatic today, stay on step 2","From step 2, float the second foot too. Balance with finger pressure","<strong>Count only the time with both feet off.</strong> Film it, then type in the seconds","Log your best 3 holds, not every attempt. The ▶ timer logs every hold, so delete the extras or type them in with + and −","<strong>Ends when:</strong> your back arches, your ribs flare, or your elbows bend","<strong>Clear floor space. Never train this tired.</strong> Come down before your shape breaks","On opener days, finish with finger-pressure pulses 3×20","<strong>Stop for the day:</strong> wrist pain, sharp shoulder pain, back pain, or numbness or tingling. Next time, use your last pain-free step"],
+   demo:yt("chest to wall handstand toe pulls balance drill")},
+  {n:"Handstand 4 · Freestanding kick-up", prog:"handstand", step:4, from:2, goal:10, load:"3×2–10", unit:"sec", measure:"time", gear:"Space",
+   sub:"Aim for the balance point. Time starts when you're balanced.",
+   cues:["<strong>Cartwheel out to bail, either side.</strong> If it isn't automatic today, stay on step 2","<strong>20 attempts a day at most.</strong> Stop sooner if you're tired. On Skill day, the kick-ups below share the same 20","Film it, then type in the seconds","Log your best 3 holds, not every attempt. The ▶ timer logs every hold, so delete the extras or type them in with + and −","<strong>Ends when:</strong> your back arches, your ribs flare, or your elbows bend","<strong>Clear floor space. Never train this tired.</strong> Come down before your shape breaks","On opener days, finish with finger-pressure pulses 3×20","<strong>Stop for the day:</strong> wrist pain, sharp shoulder pain, back pain, or numbness or tingling. Next time, use your last pain-free step"],
+   demo:yt("freestanding handstand kick up balance")},
+  {n:"Handstand 5 · Longer freestanding hold", prog:"handstand", step:5, from:10, goal:30, load:"3×10–30", unit:"sec", measure:"time", gear:"Space",
+   sub:"Same as step 4, held longer. This is the goal.",
+   cues:["<strong>Cartwheel out to bail, either side.</strong> If it isn't automatic today, stay on step 2","Correct with your fingers, not by arching or bending your elbows","<strong>20 attempts a day at most.</strong> Stop sooner if you're tired. On Skill day, the kick-ups below share the same 20","Log your best 3 holds, not every attempt. The ▶ timer logs every hold, so delete the extras or type them in with + and −","<strong>Ends when:</strong> your back arches, your ribs flare, or your elbows bend","<strong>Clear floor space. Never train this tired.</strong> Come down before your shape breaks","On opener days, finish with finger-pressure pulses 3×20","<strong>Stop for the day:</strong> wrist pain, sharp shoulder pain, back pain, or numbness or tingling. Next time, use your last pain-free step"],
+   demo:yt("freestanding handstand finger balance technique")}
+];
+const openerFor = day => day.blocks.some(b=>b.items.includes(HANDSTAND[0])) ? {...OPENER, time:"4 min"} :
+  {...OPENER, items:[...OPENER.items, HANDSTAND[progState("handstand").step-1]]};
 const OPENER = { label:"Opener", time:"10 min", items:[
   {n:"Wrist + shoulder prep", load:"4", unit:"min", new:true, gear:"Bands",
    sub:"Never skip. Wrist tendonitis is the #1 thing that ends handstand training.",
    cues:["Wrist circles, prayer and reverse-prayer stretch","Knuckle push-ups, palm rocks front to back","Band pass-throughs for the shoulders","<strong>Every session.</strong> No exceptions"],
-   demo:yt("wrist prep routine handstand training")},
-  {n:"Handstand practice", measure:"time", load:"6", unit:"min", new:true, gear:"Wall",
-   sub:"Fresh, before anything else. Chest-to-wall — the honest version.",
-   cues:["Belly to wall, hands <strong>6 inches</strong> from the base","Arms locked, shoulders shrugged to your ears","<strong>Ribs down, glutes squeezed.</strong> Arching = banana with the wall behind you","Finger-pressure pulses 3×20","Your wall holds have been back-to-wall. Expect 15–30s and expect it to humble you","Target: 3×60s chest-to-wall by October"],
-   demo:yt("chest to wall handstand hold technique")}
+   demo:yt("wrist prep routine handstand training")}
 ]};
 
 /* ============================================================
@@ -303,7 +325,7 @@ const OPENER = { label:"Opener", time:"10 min", items:[
    measure:"time" = hold/carry logged in seconds, no reps (use it for every new hold).
    sides:true = done on each side; one tap logs an L + R pair.
    prog/step/from/goal = one step of a skill progression (seconds). Only the current step can
-   be logged. rack:true = locked until the rack is confirmed secure in the app.
+   be logged. after:[prog,step] = paused until that step. rack:true = locked until the rack is confirmed secure in the app.
    ============================================================ */
 const DAYS = {
 1:{name:"Squat + Jump", dur:"~52 min", blocks:[
@@ -491,11 +513,8 @@ const DAYS = {
 ]},
 
 6:{name:"Skill Day", dur:"~55 min", note:"Where the backflip and handstand get trained.", blocks:[
-  {label:"Handstand", time:"22 min", items:[
-    {n:"Chest-to-wall holds", measure:"time", load:"5×max", unit:"", new:true, gear:"Wall",
-     sub:"Rebuild the shape. Target 3×60s by October.",
-     cues:["Hands 6\" from the wall. Closer is more vertical — that's the point","Shoulders fully elevated, ribs down, glutes on, toes pointed","Straight line: wrists → shoulders → hips → heels","Film from the side weekly"],
-     demo:yt("chest to wall handstand hold technique")},
+  {label:"Handstand · one step per session", time:"22 min", items:[
+    ...HANDSTAND,
     {n:"Shoulder taps", load:"3×10", unit:"per side", new:true, gear:"Wall",
      sub:"Chest-to-wall. Learning to load one arm inverted.",
      cues:["Direct one-arm handstand and handwalk prep","Small taps first. Shift weight, don't lunge"],
@@ -504,9 +523,9 @@ const DAYS = {
      sub:"The skill you've been missing. Balance is fingers, not strength.",
      cues:["Press fingertips into the floor to shift weight <strong>back</strong>","Relax the fingers to fall <strong>forward</strong>","Pulse it: press, relax, press, relax","You have the strength. You don't have the correction mechanism"],
      demo:yt("handstand balance finger pressure drill")},
-    {n:"Freestanding kick-ups", load:"20", unit:"attempts", gear:"Space",
+    {n:"Freestanding kick-ups", after:["handstand",4], load:"20", unit:"attempts", gear:"Space",
      sub:"Aim for the balance point, not the wall.",
-     cues:["<strong>Practice bailing first.</strong> Cartwheel out, 10/day both sides","You won't commit to a real kick-up until bailing is automatic","Expect 80% failure. That is the work"],
+     cues:["<strong>Practice bailing first.</strong> Cartwheel out, 10/day both sides","You won't commit to a real kick-up until bailing is automatic","Expect 80% failure. That is the work","<strong>20 total for the day,</strong> including your handstand step. Stop sooner if you're tired"],
      demo:yt("handstand kick up cartwheel bail practice")}
   ]},
   {label:"Rotation — alternate weeks", time:"15 min", items:[
@@ -696,13 +715,14 @@ function progState(id){
 
 function exerciseNode(item, idx){
   const cur = item.prog ? progState(item.prog) : null;
-  const locked = item.week && weekNum>0 && weekNum<item.week;
+  const paused = item.after && progState(item.after[0]).step < item.after[1];
+  const locked = paused || (item.week && weekNum>0 && weekNum<item.week);
   const li=document.createElement("li");
   li.className="ex"+(locked?" locked":"");
   const btn=document.createElement("button");
   btn.className="ex-btn"; btn.setAttribute("aria-expanded","false");
 
-  const subline = locked
+  const subline = paused ? "Paused until "+item.after[0]+" step "+item.after[1] : locked
     ? "Unlocks week "+item.week+" — tendons adapt slower than muscle"
     : (item.sub||"");
 
@@ -788,7 +808,7 @@ function render(){
     el("duration").textContent=day.dur+(day.note?" · "+day.note:"");
     if(window.WT) WT.prevSession(content, selected);
     const c={v:0};
-    content.appendChild(blockNode(OPENER,c));
+    content.appendChild(blockNode(openerFor(day),c));
     day.blocks.forEach(b=>content.appendChild(blockNode(b,c)));
   }
 
@@ -843,8 +863,6 @@ const ALIAS = {
   "Weighted pull-ups": ["Pull-ups"],
   "Rim jumps": ["Rim Jump"],
   "Drop jumps": ["Depth jump"],
-  "Chest-to-wall holds": ["Hand stands"],
-  "Handstand practice": ["Hand stands"],
   "Seated calf raise": ["Calf raise (BW)"]
 };
 const BARBELL = new Set(["Squat","Bench press","Deadlift","Overhead press",
@@ -1114,7 +1132,7 @@ function decorate(detail, item){
 
   const adjust=(k,steps,fine)=>{ touched=true;
     if(k==="r"){ touchedR=true; r=Math.min(100,Math.max(1, r+steps)); }
-    else if(k==="s") s=Math.max(0, Math.round(s+steps*(fine?1:5)));
+    else if(k==="s") s=Math.max(0, Math.round(s+steps*(fine||item.goal<=15?1:5)));   // short holds move by 1s
     else if(fine) w=Math.max(0, Math.round((w+steps*2.5)*2)/2);
     else {   // coarse tap snaps to round 5s: 172.5 → 175 / 170, never stuck on a ×2.5 offset
       const b = steps>0 ? Math.floor(w/5) : Math.ceil(w/5);
@@ -1270,10 +1288,13 @@ document.addEventListener("visibilitychange", ()=>{
 });
 
 /* ---------- skill progressions ---------- */
-/* Move up: last two sessions at this step each have 3+ sets a side, every set at goal.
+/* Move up: last two sessions at this step each have 3+ sets (a side, if it has sides), every set at goal.
    Move down: last two sessions each have a set under the starting time. Only sessions since
-   the step was chosen count, and today counts once it has 3 sets a side. */
-const PROG_NAME = { flag:"Human flag" };
+   the step was chosen count, and today counts once it has those 3 sets. */
+const PROG = {
+  flag:{ name:"Human flag", done:"Straddle and full flag wait until 2027." },
+  handstand:{ name:"Handstand", done:"One-arm work is years out.", where:"All five steps are on Skill Day." }
+};
 const progDraw = {};   // exercise name -> redraw its panel
 function setProg(id, patch){
   const all=LS.get("wt_prog", {}); all[id]={...progState(id), ...patch}; LS.set("wt_prog", all);
@@ -1286,7 +1307,7 @@ function progVerdict(item){
   Object.entries(mine).forEach(([d,xs])=>{ if(d===t || xs.length>=(by[d]?.length||0)) by[d]=xs; });
   if(!mine[t] && local.length) delete by[t];   // today's sets were deleted here; cache is stale
   const n=(xs,s)=>xs.filter(x=>x.side===s).length;
-  const full=xs=>n(xs,"L")>=3 && n(xs,"R")>=3;
+  const full=xs=>item.sides ? n(xs,"L")>=3 && n(xs,"R")>=3 : xs.length>=3;
   const two=Object.keys(by).filter(d=>d>=since && (d!==t || full(by[d]))).sort().slice(-2).map(d=>by[d]);
   if(two.length<2) return null;
   if(two.every(xs=>full(xs) && xs.every(x=>(x.duration_sec||0)>=item.goal))) return "up";
@@ -1297,7 +1318,7 @@ const progSteps = id => Object.values(ITEM).filter(i=>i.prog===id).sort((a,b)=>a
 function progCelebrate(item){
   const last=item.step===progSteps(item.prog).length;
   showCelebration(last?"GOAL HIT":"STEP "+item.step+" DONE",
-    PROG_NAME[item.prog]+'<br>'+item.goal+'s, 3 sets a side, twice in a row', true);
+    PROG[item.prog].name+'<br>'+item.goal+'s, 3 sets'+(item.sides?' a side':'')+', twice in a row', true);
 }
 function goStep(item, step, party){
   setProg(item.prog, { step, since:todayISO(), earned:false });
@@ -1311,8 +1332,9 @@ function progress(detail, item){
     const st=progState(item.prog), all=progSteps(item.prog), next=all.find(i=>i.step===item.step+1);
     const btn=(txt,fn,cls)=>{ const b=document.createElement("button"); b.textContent=txt;
       if(cls) b.className=cls; b.onclick=fn; box.appendChild(b); };
-    box.innerHTML='<b>Start:</b> 3 sets × '+item.from+'s a side<br><b>'+(next?'Move up at':'Goal')+':</b> 3 sets × '+
-      item.goal+'s on both sides, two sessions in a row';
+    box.innerHTML='<b>Start:</b> 3 sets × '+item.from+'s'+(item.sides?' a side':'')+'<br><b>'+(next?'Move up at':'Goal')+':</b> 3 sets × '+
+      item.goal+'s'+(item.sides?' on both sides':'')+', two sessions in a row'+
+      (PROG[item.prog].where && !DAYS[selected]?.blocks.some(b=>b.items.includes(item)) ? '<br>'+PROG[item.prog].where : '');
     const say=h=>box.insertAdjacentHTML("beforeend",'<br><br>'+h);
     if(item.step<st.step){ say("You've moved past this step.");
       btn("GO BACK TO STEP "+item.step, ()=>goStep(item,item.step), "back"); return; }
@@ -1320,7 +1342,7 @@ function progress(detail, item){
       say(item.rack && !st.rack ? "<b>Locked.</b> Finish the steps before this, and secure your rack against tipping sideways."
         : "Finish step "+(item.step-1)+" first."); return; }
     const v=progVerdict(item);
-    if(v==="up" && !next) say("<b>Goal reached.</b> Stay at this step. Straddle and full flag wait until 2027.");
+    if(v==="up" && !next) say("<b>Goal reached.</b> Stay at this step. "+PROG[item.prog].done);
     else if(v==="up" && next.rack && !st.rack){
       say("<b>You've earned step "+next.step+".</b> It pulls the rack sideways. Confirm only if the rack is bolted down or secured against tipping sideways. Until then, stay here.");
       btn("MY RACK IS SECURED", ()=>{ setProg(item.prog,{rack:true}); draw(); }); }
@@ -1417,9 +1439,9 @@ function prevSession(content, dayKey){
   const day = DAYS[dayKey]; if(!day) return;
   const box = document.createElement("div"); box.className="prev";
   content.appendChild(box);
-  const progNames = day.blocks.flatMap(b=>b.items.map(i=>i.n));
+  const progNames = day.blocks.flatMap(b=>b.items).filter(i=>!HANDSTAND.includes(i)).map(i=>i.n);   // logged in every opener
   const toProg = {};
-  const daily = new Set(OPENER.items.flatMap(i=>[i.n, ...(ALIAS[i.n]||[])]));
+  const daily = new Set([...OPENER.items, ...HANDSTAND].flatMap(i=>[i.n, ...(ALIAS[i.n]||[])]));
   progNames.forEach(n=>{ toProg[n]=n; (ALIAS[n]||[]).forEach(a=>{ if(!daily.has(a)) toProg[a]??=n; }); });
   const draw = () => {
     if(!box.isConnected) return;
