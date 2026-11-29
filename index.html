@@ -66,6 +66,8 @@ ol.list{list-style:none;margin:0;padding:0}
 .load{font-family:var(--mono);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;
   letter-spacing:-.02em;text-align:right;padding-top:2px;white-space:nowrap}
 .load .unit{font-size:11px;color:var(--dim);display:block;font-weight:500;letter-spacing:.06em}
+.load .unit.legend{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em}
+.barin{width:4ch;font:inherit;font-weight:700;padding:0 2px;border:1px solid var(--dim);border-radius:3px;background:transparent;color:inherit}
 
 .tag{display:inline-block;vertical-align:middle;margin-left:7px;font-family:var(--mono);font-size:9px;
   letter-spacing:.12em;border-radius:3px;padding:1px 4px;font-weight:700}
@@ -527,7 +529,7 @@ const MOBILITY = [
 ];
 
 const GEAR = {
-  have:["Barbell","Yukon (buffalo) bar","Plenty of rubber plates","Squat rack","Bench","Pull-up rack","Cable machine (dual pulley)","Adjustable DBs to ~35 lb","Bands","Ab wheel","Ab straps","Thin foam mats"],
+  have:["Barbell","Yukon (buffalo) bar","Plenty of rubber plates","Squat rack","Bench","Pull-up rack","Cable machine (dual pulley)","Adjustable DBs to ~35 lb","Trap/hex bar (arriving ~Dec 1)","Bands","Ab wheel","Ab straps","Thin foam mats"],
   need:[
     ["Cable ankle strap","Knee extensions — attachment broke, these are permanent","band around the ankle","~$20"],
     ["Landmine attachment","Rotational presses + rows, T-spine friendly","cable chops","~$35"],
@@ -642,6 +644,24 @@ function buildNav(){
   });
 }
 
+/* Sets × reps, spelled out (v25). Kyle couldn't tell whether "3×5" meant
+   3 sets of 5 or 5 sets of 3. Convention everywhere: SETS first, then reps/time. */
+const LEGEND_UNITS = {"sec":"sec","yd":"yd","yd/side":"yd/side"};
+function loadHTML(item, locked){
+  if(locked) return '<span class="load">—</span>';
+  const m=/^(\d+)×(.+)$/.exec(item.load||"");
+  if(!m) return '<span class="load">'+item.load+
+    (item.unit?'<span class="unit">'+item.unit+'</span>':'')+'</span>';
+  const second = LEGEND_UNITS[item.unit] || (m[2]==="max" ? "max" : "reps");
+  const unit = LEGEND_UNITS[item.unit] ? "" : (item.unit||"");
+  return '<span class="load">'+m[1]+' × '+m[2]+
+    '<span class="unit legend">sets × '+second+'</span>'+
+    (unit?'<span class="unit">'+unit+'</span>':'')+'</span>';
+}
+/* "3×5" in prose → "3 sets × 5". Only 1–9 before the × counts as sets, so
+   weight×reps like "235×8" or "50×12" is left alone. */
+const setsWords = t => String(t).replace(/(^|[^\d.])([1-9])×(\d|max)/g, "$1$2 sets × $3");
+
 function exerciseNode(item, idx){
   const locked = item.week && weekNum>0 && weekNum<item.week;
   const li=document.createElement("li");
@@ -661,24 +681,23 @@ function exerciseNode(item, idx){
     '<span class="idx">'+(idx!=null?String(idx).padStart(2,"0"):"")+'</span>'+
     '<span class="ex-main">'+
       '<span class="ex-name">'+item.n+tags+'</span>'+
-      (subline?'<span class="ex-sub">'+subline+'</span>':'')+
+      (subline?'<span class="ex-sub">'+setsWords(subline)+'</span>':'')+
       (item.gear?'<span class="gear'+(item.swap?' swap':'')+'">'+
         (item.swap?'✕ ':'▸ ')+item.gear+(item.swap?' — using a substitute':'')+'</span>':'')+
     '</span>'+
-    '<span class="load">'+(locked?"—":item.load)+
-      (item.unit&&!locked?'<span class="unit">'+item.unit+'</span>':'')+'</span>';
+    loadHTML(item, locked);
 
   const detail=document.createElement("div");
   detail.className="detail";
   if(item.swap){
     const sb=document.createElement("div");
     sb.className="swapbox";
-    sb.innerHTML='<b>Do this instead</b><p>'+item.swap+'</p>';
+    sb.innerHTML='<b>Do this instead</b><p>'+setsWords(item.swap)+'</p>';
     detail.appendChild(sb);
   }
   if(item.cues){
     const ul=document.createElement("ul"); ul.className="cues";
-    item.cues.forEach(c=>{const l=document.createElement("li");l.innerHTML=c;ul.appendChild(l);});
+    item.cues.forEach(c=>{const l=document.createElement("li");l.innerHTML=setsWords(c);ul.appendChild(l);});
     detail.appendChild(ul);
   }
   if(item.demo){
@@ -793,8 +812,7 @@ const ALIAS = {
 };
 const BARBELL = new Set(["Squat","Bench press","Deadlift","Overhead press",
   "Romanian deadlift","Speed deadlift"]);
-const BAR_DEFAULT = { "Squat": 50 };   // Squat = Titan Yukon buffalo bar (50 lb); others a 45 lb straight bar
-const BAR_OPTS = [45, 50, 55];
+const BAR_DEFAULT = { "Squat": 50, "Speed deadlift": 15 };   // Squat = Titan Yukon buffalo bar (50 lb); Speed deadlift = 1" EZ curl bar (~15 lb est.); others a 45 lb straight bar
 const barFor = n => bars[n] ?? BAR_DEFAULT[n] ?? 45;
 const todayISO = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
@@ -1023,9 +1041,23 @@ function decorate(detail, item){
     inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } };
     inp.focus(); inp.select();
   };
+  /* tap "bar N" to type this exercise's bar weight (v25; remembered per exercise in wt_bars) */
   box.querySelector(".plates").onclick=e=>{
-    if(e.target.tagName==="B"){ const i=BAR_OPTS.indexOf(barFor(name));
-      bars[name]=BAR_OPTS[(i+1)%BAR_OPTS.length]; LS.set("wt_bars",bars); refresh(); } };
+    if(e.target.tagName!=="B" || e.target.querySelector("input")) return;
+    const b=e.target, inp=document.createElement("input");
+    inp.className="barin"; inp.type="text"; inp.inputMode="decimal"; inp.enterKeyHint="done";
+    inp.value=barFor(name); b.textContent="bar "; b.appendChild(inp);
+    let done=false;
+    const commit=()=>{ if(done) return; done=true;
+      const x=parseFloat(inp.value);
+      if(isFinite(x) && x>=0 && x<=100){ const v=Math.round(x*2)/2;
+        if(v===(BAR_DEFAULT[name]??45)) delete bars[name]; else bars[name]=v;
+        LS.set("wt_bars",bars); }
+      refresh(); };
+    inp.onblur=commit;
+    inp.onclick=ev=>ev.stopPropagation();
+    inp.onkeydown=ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); inp.blur(); } };
+    inp.focus(); inp.select(); };
   box.querySelector(".tbtn").onclick=()=>startTimer(/5×3|4×5/.test(item.load||"")?180:90, name);
   box.querySelector(".statslink").onclick=()=>openSheet(name);
   box.querySelector(".editlinks .del").onclick=()=>{
