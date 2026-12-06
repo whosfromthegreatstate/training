@@ -182,6 +182,14 @@ ol.list{list-style:none;margin:0;padding:0}
 .editlinks .del{color:var(--sub)}
 .editlinks .can{color:var(--dim)}
 .wclock{color:var(--cold)}
+.pace{margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pace .trk{position:relative;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-bottom:6px}
+.pace .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .4s}
+.pace .now{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--text)}
+.pace .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pace.go .fill{background:#5FD38A}.pace.go b{color:#5FD38A}
+.pace.warn .fill{background:var(--signal)}.pace.warn b{color:var(--signal)}
+.pace.bad .fill{background:#F0605A}.pace.bad b{color:#F0605A}
 .completebtn{display:block;width:100%;margin:26px 0 0;min-height:54px;background:var(--surface);
   border:1px solid var(--signal);border-radius:12px;color:var(--signal);font-family:var(--mono);
   font-size:13px;font-weight:800;letter-spacing:.14em;cursor:pointer}
@@ -1366,15 +1374,74 @@ const curSess = () => {
   return s;
 };
 
+/* ---------- workout pace (v29) ----------
+   Planned time for today's page = sets × (work + rest). Work: 3s per rep (20s minimum),
+   holds = top of the range in seconds, carries 40s, per-side items count both sides,
+   "N min" = N minutes, "attempts" = 30s each incl. reset, "N sec total" = 2 sets.
+   Rest = restFor() (180s for 5×3/4×5, else 90s). Locked, paused and non-current skill
+   steps are left out. Sets logged past the plan add to it; skipped = never logged, so it
+   stays in the plan. Pace = planned time of the sets done vs. time elapsed. */
+function planFor(item){
+  if(!item || item.load==null) return null;
+  const L=String(item.load), u=item.unit||"", top=x=>+String(x).split("–").pop();
+  const two = item.sides || /side|leg/.test(u) ? 2 : 1;
+  const m=/^(\d+)×(\d+(?:–\d+)?)$/.exec(L);
+  if(m){ const v=top(m[2]);
+    const work = (item.measure==="time" || /^sec/.test(u)) ? v : /^yd/.test(u) ? 40 : Math.max(20, 3*v);
+    return {sets:+m[1], unit:work*two + restFor(item)}; }
+  if(/^\d+(–\d+)?$/.test(L)){ const v=top(L);
+    if(/attempt/.test(u)) return {sets:v, unit:30};
+    if(/^min/.test(u)) return {sets:1, unit:v*60};
+    if(/^sec/.test(u)) return {sets:2, unit:Math.round(v*(/total/.test(u)?1:two)/2) + restFor(item)}; }
+  return null;   // "gym · coached" etc.: not timed here
+}
+function todayItems(){
+  const day=DAYS[today]; if(!day) return [];
+  return [openerFor(day), ...day.blocks].flatMap(b=>b.items).filter(it=>{
+    if(it.prog){ const st=progState(it.prog);
+      if(it.step!==st.step || (it.rack && !st.rack)) return false; }
+    if(it.after && progState(it.after[0]).step<it.after[1]) return false;
+    if(it.week && weekNum>0 && weekNum<it.week) return false;
+    return true; });
+}
+function pace(s){
+  const by={};
+  local.filter(x=>x.session_date===todayISO() && x.logged_at>=s.start)
+    .forEach(x=>(by[x.exercise] ??= []).push(x));
+  let total=0, done=0; const seen=new Set();
+  for(const it of todayItems()){ const p=planFor(it); if(!p || seen.has(it.n)) continue; seen.add(it.n);
+    const n=by[it.n]?setCount(by[it.n]):0;
+    total+=Math.max(p.sets,n)*p.unit; done+=n*p.unit; }
+  for(const [n,xs] of Object.entries(by)) if(!seen.has(n)){   // logged but not on today's page
+    const u=planFor(ITEM[n])?.unit ?? 120, c=setCount(xs); total+=c*u; done+=c*u; }
+  return total ? {total, done} : null;
+}
+function paceBar(p, el){
+  let b=document.getElementById("pacebar");
+  if(!p){ b&&b.remove(); return; }
+  if(!b){ b=document.createElement("div"); b.id="pacebar";
+    document.getElementById("duration").after(b); }
+  const diff=p.done-el, f=diff/p.total;
+  b.className="pace "+(f>=-0.05?"go":f>=-0.15?"warn":"bad");
+  const pct=x=>Math.min(100,Math.max(0,Math.round(100*x/p.total)));
+  const mm=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");   // 68:15, not 1h 8m
+  b.innerHTML='<div class="trk"><div class="fill" style="width:'+pct(p.done)+'%"></div>'+
+    '<div class="now" style="left:'+pct(el)+'%"></div></div>'+
+    '<div class="row"><span>'+mm(el)+' / '+mm(p.total)+' · '+pct(p.done)+'% done</span><b>'+
+    (Math.abs(diff)<60 ? "On pace" : fmtDur(Math.abs(diff))+(diff>0?" ahead":" behind"))+'</b></div>';
+}
+
 setInterval(()=>{
   let c=document.getElementById("wclock");
   const s=curSess();
-  if(!s){ c&&c.remove(); return; }
-  if(!c){ const cd=document.getElementById("ctx-date");
-    if(!cd || !/DAY/.test(cd.textContent)) return;
-    c=document.createElement("span"); c.id="wclock"; c.className="wclock";
-    cd.appendChild(c); }
-  c.textContent=" · "+fmtDur((Date.now()-new Date(s.start))/1000);
+  const onToday=/DAY/.test(document.getElementById("ctx-date")?.textContent||"");
+  if(!s || !onToday){ c&&c.remove(); paceBar(null); if(!s) return; }
+  if(!onToday) return;
+  if(!c){ c=document.createElement("span"); c.id="wclock"; c.className="wclock";
+    document.getElementById("ctx-date").appendChild(c); }
+  const el=(Date.now()-new Date(s.start))/1000, p=pace(s);
+  c.textContent=" · "+fmtDur(el);
+  paceBar(p, el);
 },1000);
 
 function completeBar(){

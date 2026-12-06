@@ -1,5 +1,5 @@
 /* Bump CACHE whenever index.html changes, or the old version sticks. */
-const CACHE = "training-v28";
+const CACHE = "training-v29";
 const ASSETS = [
   "./",
   "./index.html",
