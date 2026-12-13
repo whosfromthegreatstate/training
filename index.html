@@ -90,6 +90,25 @@ ol.list{list-style:none;margin:0;padding:0}
 .demo{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--cold);text-decoration:none;border-bottom:1px solid var(--cold);
   padding-bottom:2px}
+.demo.how{background:none;border:0;border-bottom:1px solid var(--signal);border-radius:0;color:var(--signal);
+  margin-left:22px;padding:0 0 2px;cursor:pointer;position:relative}
+.demo.how:first-child{margin-left:0}
+.demo.how::after{content:"";position:absolute;inset:-14px -12px}
+.howgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.howgrid figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px}
+.howgrid figcaption{font-size:13px;line-height:1.4;color:var(--text)}
+.howgrid figcaption b{font-family:var(--mono);color:var(--signal);margin-right:5px}
+.howgrid svg{display:block;width:100%;height:auto;max-height:190px}
+.howgrid svg *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.howgrid .hB{stroke:var(--text);stroke-width:5}
+.howgrid .hF{stroke:var(--dim);stroke-width:5}
+.howgrid svg .hH{fill:var(--text)}
+.howgrid .hE{stroke:var(--cold);stroke-width:2.5}
+.howgrid svg .hP{stroke:var(--cold);stroke-width:2.5;fill:rgba(111,211,232,.18)}
+.howgrid .hS{stroke:#3c4a5e;stroke-width:4}
+.howgrid .hA{stroke:var(--signal);stroke-width:2.5}
+.howgrid svg .hD{fill:var(--signal)}
+.howt{margin:16px 0 0;font-size:15px;font-weight:700}
 .demo:focus-visible{outline:2px solid var(--cold);outline-offset:3px}
 
 .rest{margin-top:28px;padding:26px 20px;background:var(--surface);border-radius:14px;border:1px solid var(--line)}
@@ -288,6 +307,7 @@ ol.list{list-style:none;margin:0;padding:0}
   <div class="foot" id="foot"></div>
 </div>
 
+<script src="how.js"></script>
 <script>
 const START = new Date(2026,7,24);
 const ICELAND_OUT = new Date(2026,7,9);
@@ -824,6 +844,13 @@ function exerciseNode(item, idx){
     const a=document.createElement("a");
     a.className="demo"; a.href=item.demo; a.target="_blank"; a.rel="noopener";
     a.textContent="Watch demo"; detail.appendChild(a);
+  }
+
+  if(typeof HOW!=="undefined" && HOW[item.n]){
+    const b=document.createElement("button");
+    b.className="demo how"; b.type="button"; b.textContent="Show how";
+    b.onclick=()=>{ if(window.WT) WT.showHow(item.n); };
+    detail.appendChild(b);
   }
 
   btn.onclick=()=>{
@@ -1733,7 +1760,9 @@ async function openDay(d){
 const sw2=document.createElement("div");
 sw2.className="sheetwrap"; sw2.innerHTML='<div class="sheet" id="sheet"></div>';
 document.body.appendChild(sw2);
-sw2.onclick=e=>{ if(e.target===sw2){ sw2.classList.remove("on"); uiClose(); } };
+/* popstate removes it; removing it first made the same "back" close the open exercise too */
+const closeSheet=()=>{ if(history.state && history.state.wt) history.back(); else sw2.classList.remove("on"); };
+sw2.onclick=e=>{ if(e.target===sw2) closeSheet(); };
 
 /* ---------- back button closes UI layers instead of the app ---------- */
 function uiOpen(){ history.pushState({wt:1}, ""); }
@@ -1800,6 +1829,19 @@ function openSheet(name, isRetry){
     fetchHist(name).then(()=>{ if(sw2.classList.contains("on")) openSheet(name, true); });
 }
 
+/* ---------- show how: drawn steps from how.js ---------- */
+function showHow(name){
+  const how=HOW[name], sh=document.getElementById("sheet");
+  const grid=f=>'<div class="howgrid">'+f.map((x,i)=>'<figure>'+HOW_FIG(x)+
+    '<figcaption><b>'+(i+1)+'</b>'+x[0]+'</figcaption></figure>').join("")+'</div>';
+  sh.innerHTML='<a class="backlink">‹ close</a><h3>'+name+'</h3>'+(how[0].f
+    ? '<div class="sub">'+how.length+' parts</div>'+how.map(p=>'<h4 class="howt">'+p.t+'</h4>'+grid(p.f)).join("")
+    : grid(how));
+  sh.scrollTop=0;
+  sh.querySelector(".backlink").onclick=closeSheet;
+  sw2.classList.add("on"); uiOpen();
+}
+
 /* ---------- auth ---------- */
 function authRow(){
   completeBar();
@@ -1854,7 +1896,7 @@ function authRow(){
 sb.auth.onAuthStateChange((_e,s)=>{ session=s; authRow(); if(s) sync(); });
 window.addEventListener("online", sync);
 
-window.WT = { decorate, progress, opened, authRow, completeBar, uiOpen, uiClose, prevSession };
+window.WT = { showHow, decorate, progress, opened, authRow, completeBar, uiOpen, uiClose, prevSession };
 render();
 sync();
 if(curSess()) acquireWakeLock();   // app reopened mid-workout: keep the screen on

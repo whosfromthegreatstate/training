@@ -1,8 +1,9 @@
 /* Bump CACHE whenever index.html changes, or the old version sticks. */
-const CACHE = "training-v30";
+const CACHE = "training-v31";
 const ASSETS = [
   "./",
   "./index.html",
+  "./how.js",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
