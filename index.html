@@ -236,6 +236,8 @@ ol.list{list-style:none;margin:0;padding:0}
 .timerbar.done .t{color:#0F1319}
 .timerbar .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .timerbar.done .lbl{color:#0F1319}
+.timerbar .tbtns{white-space:nowrap}
+.timerbar button[aria-pressed="true"]{color:var(--dim)}
 .timerbar button{min-height:40px;background:var(--surface);border:1px solid var(--line);border-radius:8px;
   color:var(--text);font-family:var(--mono);font-size:12px;font-weight:700;padding:0 12px;cursor:pointer}
 .timerbar.done button{background:#0F1319;color:var(--signal);border-color:#0F1319}
@@ -247,6 +249,10 @@ ol.list{list-style:none;margin:0;padding:0}
 .swapbar span{flex:1 1 200px;min-width:0}
 .swapbar button{background:none;border:1px solid var(--signal);color:var(--signal);border-radius:8px;
   font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.swapbar .ahead{flex:1 0 100%;display:flex;gap:4px}
+.swapbar .ahead span{flex:1 1 0;min-width:0;text-align:center;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text)}
+.swapbar .ahead i{display:block;font-style:normal;font-weight:500;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.swapbar .ahead .off{color:var(--dim)}
 .authrow input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);
   font:inherit;padding:8px 10px;margin:6px 6px 0 0;width:190px}
 .authrow button{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);
@@ -606,69 +612,119 @@ const ORDER = [1,2,3,4,5,6,7];
 const midnight = d => new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const basePos = date =>
   ((((Math.round((midnight(date)-midnight(ANCHOR_DATE))/864e5) + ANCHOR_POS - 1) % 7) + 7) % 7) + 1;
-/* Day swaps (v24): {"YYYY-MM-DD": {p: position, pair: "YYYY-MM-DD"}} on this phone.
-   A true swap: today takes the chosen day, and the next date scheduled for that
-   day takes today's original. Rotation otherwise stays on the calendar. */
 const isoD = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addDays = (d,n) => { const x=midnight(d); x.setDate(x.getDate()+n); return x; };
-let SWAPS = (()=>{ try{ return JSON.parse(localStorage.getItem("wt_swaps"))||{}; }catch{ return {}; } })();
-(()=>{ const cut=isoD(addDays(new Date(),-14));   // forget swaps fully in the past
-  for(const [k,v] of Object.entries(SWAPS)) if(k<cut && (!v.pair || v.pair<cut)) delete SWAPS[k]; })();
-const saveSwaps = () => { try{ localStorage.setItem("wt_swaps", JSON.stringify(SWAPS)); }catch{} };
-const positionFor = date => SWAPS[isoD(date)]?.p ?? basePos(date);
-const swapTarget = q => {   // next date (1-14 days out, not already swapped) scheduled as q
-  for(let i=1;i<=14;i++){ const d=addDays(new Date(),i);
-    if(!SWAPS[isoD(d)] && positionFor(d)===q) return d; }
-  return null;
-};
+/* Plan from the log (v30). Today's workout comes from what was actually logged, not the date:
+   next in SEQ after the last workout, skipping anything done in the last 3 days. A day with
+   nothing logged is a rest day. Rest is suggested after 3 training days in a row, after Skill
+   if the day before it was trained too, and between Squat and Deadlift on back-to-back days.
+   Training every suggested day gives the old 7-day week exactly.
+   wt_days = {iso:{exercise:sets}} from the server; sets logged on this phone are merged in. */
+const SEQ = [1,2,3,5,6];
+const NICK = {1:"Squat",2:"Bench",3:"Landings",4:"Rest",5:"Deadlift",6:"Skill",7:"Rest"};
+const POS_OF = {"Pull-ups":2,"Rim Jump":1,"Depth jump":1,"Calf raise (BW)":1,"Side plank":3,"Tuck flag progression":3};
+SEQ.forEach(p=>DAYS[p].blocks.forEach(b=>b.items.forEach(i=>{ if(!HANDSTAND.includes(i)) POS_OF[i.n]=p; })));
+const readLS = (k,f) => { try{ return JSON.parse(localStorage.getItem(k)) ?? f; }catch{ return f; } };
+/* {iso:[positions]}, biggest last. Under 2 sets isn't a workout; a second workout on the same
+   day needs 4+ sets over 2+ exercises, so a few stray hangs don't count as Deadlift day. */
+function trainLog(){
+  const days={};
+  for(const [d,m] of Object.entries(readLS("wt_days",{}))) days[d]={...m};
+  const mine={};
+  readLS("wt_local",[]).forEach(x=>{ const m=(mine[x.session_date] ??= {}); m[x.exercise]=(m[x.exercise]||0)+1; });
+  for(const [d,m] of Object.entries(mine)) for(const [e,n] of Object.entries(m))
+    (days[d] ??= {})[e]=Math.max(days[d][e]||0, n);
+  const out={};
+  for(const [d,m] of Object.entries(days)){
+    const t={};
+    for(const [e,n] of Object.entries(m)){ const p=POS_OF[e]; if(!p) continue;
+      (t[p] ??= {n:0,ex:0}).n+=n; t[p].ex++; }
+    const r=Object.entries(t).sort((a,b)=>a[1].n-b[1].n);
+    const ps=r.filter(([,v],i)=> i===r.length-1 ? v.n>=2 : v.n>=4 && v.ex>=2).map(([p])=>+p);
+    if(ps.length) out[d]=ps;
+  }
+  return out;
+}
+function suggest(log, date){
+  const ago = n => log[isoD(addDays(date,-n))];
+  const before = Object.keys(log).filter(d=>d<isoD(date)).sort();
+  if(!before.length) return {p:basePos(date), why:"No workouts on this phone yet, so this is the calendar's guess."};
+  const lastD=before.at(-1), last=log[lastD].at(-1);
+  let streak=0; while(ago(streak+1)) streak++;
+  const recent=p=>[1,2,3].some(n=>ago(n)?.includes(p));
+  const from=SEQ.indexOf(last), skipped=[];
+  let next=null;
+  for(let i=1;i<=SEQ.length && !next;i++){ const c=SEQ[(from+i)%SEQ.length];
+    if(recent(c)){ if(c!==last) skipped.push(c); } else next=c; }
+  const off = last===6 ? 7 : 4, y=ago(1)||[];
+  if(streak>=3 || !next) return {p:off, why:streak+" training days in a row. "+(next?NICK[next]+" is next, after a rest day.":"Take a rest day.")};
+  if(streak>=2 && last===6) return {p:off, why:"You trained the last "+streak+" days. Rest before "+NICK[next]+"."};
+  if((next===1 && y.includes(5)) || (next===5 && y.includes(1)))
+    return {p:off, why:NICK[next===1?5:1]+" was yesterday. Rest before "+NICK[next]+"."};
+  const days=Math.round((midnight(date)-new Date(lastD+"T00:00"))/864e5);
+  return {p:next, why:"Last workout: "+NICK[last]+", "+(days===1?"yesterday":days<7?
+      new Date(lastD+"T12:00").toLocaleDateString(undefined,{weekday:"long"}):days+" days ago")+"."+
+    (skipped.length?" Skipping "+skipped.map(c=>NICK[c]).join(" and ")+", done in the last 3 days.":"")+
+    " "+NICK[next]+" is next."};
+}
+/* today: what's logged wins, then "Do this today" (wt_pick), then the suggestion */
+function planToday(){
+  const d=new Date(), k=isoD(d), log=trainLog(), s=suggest(log,d), pick=readLS("wt_pick",null);
+  if(log[k]) return {p:log[k].at(-1), why:NICK[log[k].at(-1)]+" logged today.", done:true, log};
+  if(pick && pick.d===k && pick.p!==s.p) return {p:pick.p, why:"Your pick for today, instead of "+NICK[s.p]+".", picked:true, log};
+  return {...s, log};
+}
+/* the days after today, assuming each suggestion gets done */
+function weekAhead(plan, n){
+  const log={...plan.log}, out=[], t=new Date();
+  if(DAYS[plan.p] && !log[isoD(t)]) log[isoD(t)]=[plan.p];
+  for(let i=1;i<=n;i++){ const d=addDays(t,i), p=suggest(log,d).p;
+    out.push({d,p}); if(DAYS[p]) log[isoD(d)]=[p]; }
+  return out;
+}
+try{ localStorage.removeItem("wt_swaps"); }catch{}   // v24 paired swaps, replaced by the plan
 
 const now = new Date();
 let phase, weekNum;
 if(now < ICELAND_OUT){ phase="PHASE 0 · BASELINE"; weekNum=0; }
 else if(now < ICELAND_BACK){ phase="ICELAND · DELOAD"; weekNum=0; }
 else { weekNum = Math.max(1, Math.floor((now-START)/6048e5)+1); phase="BLOCK 1 · WEEK "+weekNum; }
-let today = positionFor(now);
+let today = planToday().p;
 let selected = today;
+let shownDate = isoD(now);
 
 const dayLabel = d => DAYS[d] ? DAYS[d].name : "Rest";
-const wkday = d => d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
-function undoSwap(){
-  const A=isoD(new Date()), s=SWAPS[A]; if(!s) return;
-  if(s.pair) delete SWAPS[s.pair];
-  delete SWAPS[A]; saveSwaps();
-  today=positionFor(new Date()); selected=today; render();
+function pickToday(p){
+  try{ p ? localStorage.setItem("wt_pick", JSON.stringify({d:isoD(new Date()),p})) : localStorage.removeItem("wt_pick"); }catch{}
+  today=planToday().p; selected=today; render();
 }
-function swapInto(q){
-  if(SWAPS[isoD(new Date())]){ const s=SWAPS[isoD(new Date())];   // re-swap: undo first
-    if(s.pair) delete SWAPS[s.pair]; delete SWAPS[isoD(new Date())]; }
-  const A=isoD(new Date()), p=positionFor(new Date());
-  if(q!==p){
-    const B=swapTarget(q), Bk=B?isoD(B):null;
-    SWAPS[A]={p:q, pair:Bk};
-    if(Bk) SWAPS[Bk]={p:p, pair:A};
-  }
-  saveSwaps(); today=positionFor(new Date()); selected=today; render();
-}
-function swapBar(){
-  const bar=document.createElement("div"); bar.className="swapbar";
-  const A=isoD(new Date()), s=SWAPS[A];
+function planBar(){
+  const bar=document.createElement("div"), plan=planToday(); bar.id="planbar";
+  if(selected!==today && !(DAYS[selected]||DAYS[today])){   // the other OFF slot
+    bar.className="swapbar"; bar.innerHTML='<span>Today is already a rest day.</span>'; return bar; }
   if(selected!==today){
-    const B=swapTarget(selected);
-    bar.innerHTML='<span>Today is '+dayLabel(today)+'. Swap so you do '+dayLabel(selected)+' today'+
-      (B?' and '+dayLabel(today)+' on '+wkday(B):'')+'?</span>'+
-      '<button type="button">Do this today</button>';
-    bar.querySelector("button").onclick=()=>swapInto(selected);
+    bar.className="swapbar";
+    bar.innerHTML='<span>'+(plan.done?'You logged '+NICK[today]+' today.':'Today is '+dayLabel(today)+'.')+
+      (plan.done?'':DAYS[selected]?' Do '+NICK[selected]+' instead? The days after adjust.':' Rest instead? The days after adjust.')+'</span>'+
+      (plan.done?'':'<button type="button">'+(DAYS[selected]?'Do this today':'Rest today')+'</button>');
+    const b=bar.querySelector("button"); if(b) b.onclick=()=>pickToday(selected);
     return bar;
   }
-  if(s){
-    const orig=basePos(new Date());
-    bar.innerHTML='<span>Swapped: '+dayLabel(orig)+' moved'+
-      (s.pair?' to '+wkday(new Date(s.pair+"T12:00")):' off today')+'.</span>'+
-      '<button type="button">Undo</button>';
-    bar.querySelector("button").onclick=undoSwap;
-    return bar;
-  }
-  return null;
+  bar.className="swapbar plan";
+  bar.innerHTML='<span>'+plan.why+'</span>'+(plan.picked?'<button type="button">Undo</button>':'')+
+    '<div class="ahead">'+weekAhead(plan,6).map(({d,p})=>'<span'+(DAYS[p]?'':' class="off"')+'><i>'+
+      d.toLocaleDateString(undefined,{weekday:"short"})+'</i>'+SHORT[p]+'</span>').join("")+'</div>';
+  if(plan.picked) bar.querySelector("button").onclick=()=>pickToday(null);
+  return bar;
+}
+/* The log or the date changed. Follow it, but never re-render under an open exercise. */
+function replan(){
+  const was=today, k=isoD(new Date()), newDay=k!==shownDate;
+  today=planToday().p;
+  const busy=document.querySelector(".ex.open, .sheetwrap.on, .celebr, #content input:focus, #authrow input");
+  if(!busy){ if(selected===was || newDay) selected=today; shownDate=k; render(); return; }
+  buildNav(); ctxDate();
+  const old=el("planbar"); if(old) old.replaceWith(planBar());
 }
 
 const REST = {
@@ -792,18 +848,21 @@ function blockNode(block, counter){
   return wrap;
 }
 
+function ctxDate(){
+  const d=new Date();
+  el("ctx-date").innerHTML = selected===today
+    ? d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+' &middot; DAY '+selected+'/7'
+    : '<button id="back" style="background:none;border:0;color:var(--cold);font:inherit;letter-spacing:.16em;cursor:pointer;padding:0;text-transform:uppercase;">&larr; Back to today</button>';
+  const back=el("back"); if(back) back.onclick=()=>{selected=today;render();};
+}
 function render(){
   buildNav();
   const day=DAYS[selected], content=el("content");
   content.innerHTML="";
 
-  const d=new Date();
-  el("ctx-date").innerHTML = selected===today
-    ? d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+' &middot; DAY '+selected+'/7'
-    : '<button id="back" style="background:none;border:0;color:var(--cold);font:inherit;letter-spacing:.16em;cursor:pointer;padding:0;text-transform:uppercase;">&larr; Back to today</button>';
+  ctxDate();
   el("ctx-phase").textContent=phase;
-  const back=el("back"); if(back) back.onclick=()=>{selected=today;render();};
-  const sbar=swapBar(); if(sbar) content.appendChild(sbar);
+  content.appendChild(planBar());
 
   if(!day){
     const r=REST[selected]||REST[7];
@@ -852,7 +911,7 @@ if("serviceWorker" in navigator){
 
 <div class="timerbar" id="timerbar">
   <div><div class="lbl" id="timer-lbl">Rest</div><div class="t" id="timer-t">0:00</div></div>
-  <div><button id="timer-add">+30s</button> <button id="timer-x">Done</button></div>
+  <div class="tbtns"><button id="timer-mute" aria-label="Rest timer sound"></button> <button id="timer-add">+30s</button> <button id="timer-x">Done</button></div>
 </div>
 
 <script type="module">
@@ -911,6 +970,7 @@ async function syncBody(){
     const { error } = await sb.from(TABLE).upsert(rows, { onConflict:"id" });
     if(!error) pending.forEach(s=>s.synced=true);
   }
+  if(dels.length) daysAt=0;   // a deleted set may change the plan: refetch
   for(const id of [...dels]){
     const { error } = await sb.from(TABLE).delete().eq("id", id);
     if(!error) dels = dels.filter(x=>x!==id);
@@ -925,6 +985,20 @@ async function syncBody(){
   local = local.filter(s=>s.session_date>=cutoff);
   saveLocal(); authRow();
   Object.values(refreshers).forEach(f=>{ try{f();}catch{} });
+  await fetchDays().catch(()=>{});
+}
+
+/* sets per exercise per day for the last 5 weeks: what the day plan is worked out from */
+let daysAt = 0;
+async function fetchDays(){
+  if(Date.now()-daysAt < 10*60e3) return;
+  const { data, error } = await sb.from(TABLE).select("session_date,exercise")
+    .gte("session_date", isoD(addDays(new Date(),-35)))
+    .order("session_date",{ascending:false}).limit(1000);
+  if(error || !data) return;
+  const by={};
+  data.forEach(x=>{ const m=(by[x.session_date] ??= {}); m[x.exercise]=(m[x.exercise]||0)+1; });
+  daysAt=Date.now(); LS.set("wt_days", by); replan();
 }
 
 /* v26: a past day with sets but no session row means COMPLETE was never tapped. Close it
@@ -1004,23 +1078,76 @@ function plates(total, barW){
 
 /* ---------- timer ---------- */
 const tb = document.getElementById("timerbar");
-let tLeft=0, tInt=null;
+/* Runs off a deadline, not a countdown, so a throttled background page stays right. The beeps are
+   queued on the audio clock when the timer starts, so they don't wait on page timers either. A
+   barely-there tone keeps the audio running until then. If the page is hidden at zero, a
+   notification goes out too. */
+let tEnd=0, tInt=null, tNodes=[], muted=LS.get("wt_mute", false);
+const audio = () => { try{
+  const ac = audio.ac ||= new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state!=="running") ac.resume().catch(()=>{});
+  return ac; }catch{ return null; } };
+function tone(f, at, sec, vol, type){
+  const ac=audio(); if(!ac) return;
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at;
+  o.type=type||"square"; o.frequency.value=f; g.gain.value=vol;
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+sec); tNodes.push(o);
+}
+const hush = () => { tNodes.forEach(o=>{ try{ o.stop(); o.disconnect(); }catch{} }); tNodes=[]; };
+function queueBeeps(){
+  hush(); const left=(tEnd-Date.now())/1000;
+  if(muted || left<=0) return;
+  tone(30, 0, left+1, .002, "sine");
+  if(left>12) tone(660, left-10, .15, .12);
+  tone(990, left, .16, .3); tone(990, left+.28, .16, .3); tone(1320, left+.56, .45, .3);
+}
+const restNote = async () => { try{
+  const reg=await navigator.serviceWorker?.ready;
+  if(reg && Notification.permission==="granted") await reg.showNotification("Rest over", {
+    body:"Start your next set.", tag:"rest", renotify:true, icon:"icon-192.png",
+    ...(muted ? {silent:true} : {vibrate:[200,100,200,100,400]}) }); }catch{} };
+const clearNote = async () => { try{
+  const reg=await navigator.serviceWorker?.getRegistration();
+  (await reg?.getNotifications({tag:"rest"}))?.forEach(n=>n.close()); }catch{} };
+function stopTimer(){ clearInterval(tInt); tInt=null; tEnd=0; hush(); tb.classList.remove("on","done"); }
+function tick(){
+  const left=Math.max(0, Math.ceil((tEnd-Date.now())/1000));
+  document.getElementById("timer-t").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  if(left>0) return;
+  clearInterval(tInt); tInt=null; tb.classList.add("done");
+  document.getElementById("timer-lbl").textContent="GO";
+  if(Date.now()-tEnd>5000) return;   // woke up long after zero: no late buzz
+  if(document.hidden) restNote();
+  else if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+}
+function runTimer(){
+  clearInterval(tInt); tb.classList.add("on"); tb.classList.remove("done");
+  queueBeeps(); tInt=setInterval(tick,250); tick();
+}
 function startTimer(sec,label){
-  clearInterval(tInt); tLeft=sec; tb.classList.add("on"); tb.classList.remove("done");
+  tEnd=Date.now()+sec*1000; startTimer.label=label;
   tb.classList.remove("pulse"); void tb.offsetWidth; tb.classList.add("pulse");
   document.getElementById("timer-lbl").textContent = "Rest · "+label;
-  const draw=()=>{ document.getElementById("timer-t").textContent =
-    Math.floor(Math.max(tLeft,0)/60)+":"+String(Math.max(tLeft,0)%60).padStart(2,"0"); };
-  draw();
-  tInt=setInterval(()=>{ tLeft--; draw();
-    if(tLeft<=0){ clearInterval(tInt); tb.classList.add("done");
-      document.getElementById("timer-lbl").textContent="GO";
-      if(navigator.vibrate) navigator.vibrate([200,100,200]); }
-  },1000);
+  clearNote();
+  if("Notification" in window && Notification.permission==="default" && !LS.get("wt_asked")){
+    LS.set("wt_asked", true); try{ Notification.requestPermission()?.catch?.(()=>{}); }catch{} }
+  runTimer();
 }
 const tapFlash=el=>{ el.classList.add("tap"); setTimeout(()=>el.classList.remove("tap"),180); };
-document.getElementById("timer-add").onclick=e=>{ tLeft+=30; tb.classList.remove("done"); tapFlash(e.currentTarget); };
-document.getElementById("timer-x").onclick=e=>{ tapFlash(e.currentTarget); clearInterval(tInt); tb.classList.remove("on"); };
+document.getElementById("timer-add").onclick=e=>{ tapFlash(e.currentTarget);
+  tEnd=Math.max(tEnd, Date.now())+30000;
+  document.getElementById("timer-lbl").textContent="Rest · "+startTimer.label; runTimer(); };
+document.getElementById("timer-x").onclick=e=>{ tapFlash(e.currentTarget); stopTimer(); };
+const muteBtn=document.getElementById("timer-mute");
+const drawMute=()=>{ muteBtn.textContent=muted?"Muted":"Sound"; muteBtn.setAttribute("aria-pressed", muted); };
+muteBtn.onclick=()=>{ muted=!muted; LS.set("wt_mute", muted); drawMute(); hush();
+  if(muted) return;
+  if(tInt) queueBeeps();
+  tone(990, 0, .12, .3); };   // a blip, so you know how loud it is
+drawMute();
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) return;
+  clearNote(); if(!tInt) return;
+  if(tEnd>Date.now()) queueBeeps(); else hush(); tick(); });
 
 /* ---------- logger UI ---------- */
 const todaySets = name => local.filter(s=>s.exercise===name && s.session_date===todayISO());
@@ -1217,10 +1344,9 @@ function decorate(detail, item){
   /* timed hold: ▶ = 3-2-1-GO countdown, then count up big; ■ (or tap the big number) = stop + auto-log */
   const swb=q(".swbtn"), big=q(".holdbig");
   let cdInt=null;
-  const beep=(f,ms)=>{ try{
-    const ac=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)());
+  const beep=(f,ms)=>{ const ac=audio(); if(!ac) return;
     const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; g.gain.value=.15;
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+ms/1000); }catch(e){} };
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+ms/1000); };
   const bigShow=(n,lbl,cd)=>{ big.className="holdbig on"+(cd?" cd":"");
     big.querySelector(".hn").textContent=n; big.querySelector("small").textContent=lbl; };
   const swReset=()=>{ clearInterval(cdInt); clearInterval(swInt); cdInt=swInt=null;
@@ -1265,7 +1391,7 @@ function decorate(detail, item){
     log.forEach((side,i)=>local.push({ id:crypto.randomUUID(), logged_at:new Date(now+i).toISOString(),
       session_date:todayISO(), exercise:name, weight_lb:w||null, reps:reps,
       duration_sec:secs, side, source:"app", synced:false }));
-    touchedR=false; saveLocal(); sync(); refresh();
+    touchedR=false; saveLocal(); sync(); refresh(); replan();
     if(!owed()) startTimer(restFor(item), name);
     if(item.prog && !progState(item.prog).earned && progVerdict(item)==="up"){
       setProg(item.prog, {earned:true}); progCelebrate(item); }
@@ -1291,6 +1417,7 @@ async function acquireWakeLock(){
 }
 function releaseWakeLock(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
 document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="visible"){ if(isoD(new Date())!==shownDate) replan(); sync(); }
   if(document.visibilityState==="visible" && curSess()) acquireWakeLock();
   else releaseWakeLock();
 });
@@ -1465,7 +1592,7 @@ async function completeWorkout(){
     completed_at:new Date().toISOString(), duration_sec:dur,
     sets_count:setCount(sets), volume_lb:vol, source:"app" };
   localStorage.removeItem("wt_sess");
-  releaseWakeLock();
+  stopTimer(); releaseWakeLock();
   let num=null;
   if(session && navigator.onLine){
     const { error } = await sb.from("workout_sessions").upsert(row, { onConflict:"id" });

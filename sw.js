@@ -1,5 +1,5 @@
 /* Bump CACHE whenever index.html changes, or the old version sticks. */
-const CACHE = "training-v29";
+const CACHE = "training-v30";
 const ASSETS = [
   "./",
   "./index.html",
@@ -33,4 +33,11 @@ self.addEventListener("fetch", e => {
       })
       .catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
   );
+});
+
+/* Tapping the "Rest over" notification goes back to the app. */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then(cs => cs[0] ? cs[0].focus() : self.clients.openWindow("./")));
 });
